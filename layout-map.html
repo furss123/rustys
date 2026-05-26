@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rusty's Retirement — 현재 배치도 (실측)</title>
+  <style>
+    :root {
+      --bg: #1a1f16; --panel: #252d1f; --border: #3d4a32;
+      --text: #e8edd8; --muted: #9aa88a;
+      --rusty: #c47a3a; --farm4: #4a8e3c; --farm3: #5a9e4a; --farm2: #6aad58; --pot: #7a9a62;
+      --water: #4a8fc4; --harvest: #d4a83a; --bio: #6a9e6a; --storage: #8b7355;
+      --well: #6b8eb8; --converter: #7a5cad; --bench: #5a5a5a;
+      --haiku: #c97b5c; --sonnet: #b88a6a; --reaper: #8a4a6a; --finion: #6a8a9a;
+      --porvik: #d4a040; --eco: #5a7aaa; --slate: #7a6a5a; --splunk: #9a7a5a;
+      --empty: #2e3828; --locked: #141a12; --warn: #c45c5c; --overlap: #9a3535;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); padding: 1.25rem; line-height: 1.5; }
+    header, .wrap { max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+    .badge { display: inline-block; background: #3d5230; color: #b8e0a0; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-left: 0.35rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
+    .tabs button { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 0.4rem 0.85rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .tabs button.active { background: #3d5230; border-color: #6b9e52; }
+    .grid-main { display: grid; grid-template-columns: 1fr 280px; gap: 1rem; }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+    .view { display: none; }
+    .view.active { display: block; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+    .panel h2 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .note { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.75rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.45rem; margin-bottom: 0.75rem; }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 0.4rem 0.5rem; font-size: 0.8rem; }
+    .stat label { display: block; font-size: 0.65rem; color: var(--muted); }
+    .map-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--border); border-radius: 6px; background: #111; }
+    .map { display: inline-grid; gap: 1px; background: var(--border); }
+    .corner { background: var(--bg); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 8px; }
+    .cell { display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: #fff; text-shadow: 0 1px 1px #000; position: relative; }
+    .cell.anchor { outline: 1px solid rgba(255,255,255,0.45); outline-offset: -1px; }
+    .cell.overlap { background: var(--overlap) !important; }
+    .cell[data-tip]:hover::after {
+      content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+      background: #0a0c08; border: 1px solid var(--border); padding: 4px 7px; border-radius: 4px;
+      white-space: nowrap; z-index: 9; font-size: 10px; font-weight: 400; pointer-events: none;
+    }
+    .shot { max-width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+    .building-list { list-style: none; font-size: 0.78rem; max-height: 320px; overflow-y: auto; }
+    .building-list li { padding: 0.28rem 0; border-bottom: 1px solid var(--border); color: var(--muted); }
+    .building-list strong { color: var(--text); }
+    .alert { background: #3a2820; border: 1px solid #8a5040; color: #f0c8b8; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.82rem; margin-bottom: 0.75rem; }
+    .axis { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Rusty's Retirement — 현재 배치도 <span class="badge">세이브 + 화면 분석</span></h1>
+    <p class="sub" id="meta-line">로딩 중…</p>
+  </header>
+
+  <div class="wrap">
+    <div class="tabs">
+      <button type="button" class="active" data-view="live-h1">H1 현재 (최근 저장)</button>
+      <button type="button" data-view="live-h0">H0 메인 농장</button>
+      <button type="button" data-view="screenshot">게임 화면 캡처</button>
+      <button type="button" data-view="optimal">권장 (H1)</button>
+    </div>
+
+    <div class="grid-main">
+      <div>
+        <section id="live-h1" class="view active panel">
+          <h2>H1 — 가을 잎 농장 (실제 세이브)</h2>
+          <div id="alert-h1"></div>
+          <div class="stats" id="stats-h1"></div>
+          <p class="note">앵커 칸에 기호 표시 · 붉은 칸 = 건물끼리 또는 <strong>집(6×8)</strong>과 겹침 · 좌표는 게임 그리드 (x,y)</p>
+          <div class="map-wrap"><div id="map-h1"></div></div>
+          <p class="axis" id="axis-h1"></p>
+        </section>
+
+        <section id="live-h0" class="view panel">
+          <h2>H0 — 메인 농장 (실제 세이브)</h2>
+          <div id="alert-h0"></div>
+          <div class="stats" id="stats-h0"></div>
+          <p class="note">가로 전체 해금 (x0~143). 셀 크기 축소 · 가로 스크롤.</p>
+          <div class="map-wrap"><div id="map-h0"></div></div>
+          <p class="axis" id="axis-h0"></p>
+        </section>
+
+        <section id="screenshot" class="view panel">
+          <h2>게임 화면 (캡처 시각)</h2>
+          <p class="note">실행 중인 클라이언트에서 캡처했습니다. 넓게 펼쳐진 농장은 <strong>H0</strong>에 가깝습니다.</p>
+          <img class="shot" src="game-live.png" alt="Rusty's Retirement 게임 화면" />
+        </section>
+
+        <section id="optimal" class="view panel">
+          <h2>권장 배치 (H1 · 집 65,0 · 6×8 기준)</h2>
+          <p class="note">밭을 집 밖 좌·우 열로, 급수·수확은 y0~3, 인프라는 y5</p>
+          <div class="map-wrap"><div id="map-optimal"></div></div>
+        </section>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h2>배치 목록</h2>
+          <ul class="building-list" id="building-list"></ul>
+        </div>
+        <div class="panel">
+          <h2>러스티 집</h2>
+          <p class="note" style="margin:0">가로 6 × 세로 8 칸 (세이브 타일 분석으로 위치 추정)</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="master-layout-data.js"></script>
+  <script>
+    const BUILDINGS = {
+      rusty:     { label: "러스티 집",     w: 8, h: 6, color: "var(--rusty)",     sym: "R" },
+      farm4:     { label: "4×4 밭",       w: 4, h: 4, color: "var(--farm4)",     sym: "4" },
+      farm3:     { label: "3×3 밭",       w: 3, h: 3, color: "var(--farm3)",     sym: "3" },
+      farm2:     { label: "2×2 밭",       w: 2, h: 2, color: "var(--farm2)",     sym: "2" },
+      pot:       { label: "화분",         w: 1, h: 1, color: "var(--pot)",       sym: "p" },
+      water:     { label: "급수봇",       w: 1, h: 2, color: "var(--water)",     sym: "W" },
+      harvest:   { label: "수확봇",       w: 2, h: 1, color: "var(--harvest)",   sym: "H" },
+      bio:       { label: "바이오봇",     w: 2, h: 1, color: "var(--bio)",       sym: "B" },
+      converter: { label: "전환기",       w: 3, h: 3, color: "var(--converter)", sym: "C" },
+      storage:   { label: "저장유닛",     w: 2, h: 2, color: "var(--storage)",   sym: "S" },
+      well:      { label: "우물",         w: 2, h: 2, color: "var(--well)",      sym: "◆" },
+      bench:     { label: "벤치",         w: 2, h: 1, color: "var(--bench)",     sym: "b" },
+      haiku:     { label: "하이쿠 집",    w: 4, h: 4, color: "var(--haiku)",     sym: "K" },
+      sonnet:    { label: "소넷 상점",    w: 4, h: 4, color: "var(--sonnet)",    sym: "N" },
+      reaper:    { label: "리퍼 초소",    w: 4, h: 4, color: "var(--reaper)",    sym: "G" },
+      finion:    { label: "피니언 집",    w: 4, h: 4, color: "var(--finion)",    sym: "F" },
+      porvik:    { label: "포르빅 집",    w: 4, h: 4, color: "var(--porvik)",    sym: "P" },
+      eco:       { label: "에코 작업장",  w: 6, h: 4, color: "var(--eco)",       sym: "E" },
+      slate:     { label: "슬레이트 헛간", w: 6, h: 4, color: "var(--slate)",     sym: "L" },
+      splunk:    { label: "스플렁크 집",  w: 4, h: 4, color: "var(--splunk)",    sym: "U" },
+      empty:     { label: "빈 타일",      w: 1, h: 1, color: "var(--empty)",     sym: "" },
+      locked:    { label: "미해금",       w: 1, h: 1, color: "var(--locked)",     sym: "" },
+    };
+
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function buildGrid(layout, cellPx) {
+      const { xMin, xMax, yMin, yMax, placements } = layout;
+      const gw = xMax - xMin + 1;
+      const gh = yMax - yMin + 1;
+      const grid = Array.from({ length: gh }, () =>
+        Array.from({ length: gw }, () => ({ type: "empty", anchor: false, tip: "", overlap: false }))
+      );
+
+      const placed = [];
+      for (const p of placements) {
+        const b = BUILDINGS[p.key] || { label: p.label, w: p.w, h: p.h, color: "#666", sym: "?" };
+        const ox = p.x - xMin, oy = p.y - yMin;
+        const rect = { x: p.x, y: p.y, w: p.w, h: p.h, key: p.key };
+        let overlap = false;
+        for (const o of placed) {
+          if (rectsOverlap(rect, o)) overlap = true;
+        }
+        placed.push(rect);
+        const tip = `${p.label || b.label} ${p.w}×${p.h} @(${p.x},${p.y})`;
+        for (let dy = 0; dy < p.h; dy++) {
+          for (let dx = 0; dx < p.w; dx++) {
+            const cell = grid[oy + dy]?.[ox + dx];
+            if (!cell) continue;
+            if (cell.type !== "empty") cell.overlap = true;
+            if (overlap) cell.overlap = true;
+            cell.type = p.key;
+            cell.tip = tip;
+            cell.anchor = dx === 0 && dy === 0;
+          }
+        }
+      }
+      return { grid, gw, gh, xMin, xMax, yMin, yMax, cellPx, placed };
+    }
+
+    function renderMap(containerId, layout, cellPx) {
+      const { grid, gw, gh, xMin, xMax, yMin, yMax } = buildGrid(layout, cellPx);
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      const map = document.createElement("div");
+      map.className = "map";
+      const ch = cellPx, rh = Math.round(cellPx * 0.75);
+      map.style.gridTemplateColumns = `${ch}px repeat(${gw}, ${ch}px)`;
+      map.style.gridTemplateRows = `${rh}px repeat(${gh}, ${ch}px)`;
+
+      const c0 = document.createElement("div");
+      c0.className = "corner";
+      c0.style.width = c0.style.height = ch + "px";
+      map.appendChild(c0);
+
+      const step = gw > 40 ? 5 : 1;
+      for (let gx = 0; gx < gw; gx++) {
+        if (gx % step !== 0 && gx !== gw - 1) {
+          const sp = document.createElement("div");
+          sp.style.display = "none";
+          continue;
+        }
+        const h = document.createElement("div");
+        h.className = "corner";
+        h.style.width = ch + "px";
+        h.style.height = rh + "px";
+        h.textContent = (gx + xMin) % 10;
+        h.title = `x=${gx + xMin}`;
+        map.appendChild(h);
+      }
+
+      for (let gy = 0; gy < gh; gy++) {
+        const yl = document.createElement("div");
+        yl.className = "corner";
+        yl.style.width = ch + "px";
+        yl.style.height = ch + "px";
+        yl.textContent = `y${gy + yMin}`;
+        map.appendChild(yl);
+
+        for (let gx = 0; gx < gw; gx++) {
+          const cell = grid[gy][gx];
+          const b = BUILDINGS[cell.type] || BUILDINGS.empty;
+          const d = document.createElement("div");
+          d.className = "cell";
+          d.style.width = d.style.height = ch + "px";
+          d.style.background = b.color;
+          if (cell.anchor) d.classList.add("anchor");
+          if (cell.overlap) d.classList.add("overlap");
+          d.textContent = cell.anchor ? (b.sym || "") : "";
+          d.setAttribute("data-tip", cell.tip || `(${gx + xMin},${gy + yMin})`);
+          map.appendChild(d);
+        }
+      }
+      el.appendChild(map);
+      return { overlaps: grid.flat().filter((c) => c.overlap).length };
+    }
+
+    function renderStats(id, layout) {
+      const el = document.getElementById(id);
+      const buildings = layout.placements.filter((p) => p.key !== "rusty");
+      const counts = {};
+      buildings.forEach((p) => { counts[p.label] = (counts[p.label] || 0) + 1; });
+      el.innerHTML = `
+        <div class="stat"><label>세이브</label><strong>${layout.save.replace(".txt", "")}</strong></div>
+        <div class="stat"><label>예비 부품</label><strong>${layout.spareParts?.toLocaleString()}</strong></div>
+        <div class="stat"><label>바이오 연료</label><strong>${layout.biofuel?.toLocaleString()}</strong></div>
+        <div class="stat"><label>해금 범위</label><strong>x${layout.xMin}~${layout.xMax}</strong></div>
+        <div class="stat"><label>러스티 집</label><strong>(${layout.rusty.x},${layout.rusty.y}) 6×8</strong></div>
+        <div class="stat"><label>건물 수</label><strong>${buildings.length}</strong></div>
+      `;
+    }
+
+    function renderAlert(id, layout, overlapCount) {
+      const el = document.getElementById(id);
+      const farm = layout.placements.find((p) => p.key === "farm4");
+      const water = layout.placements.find((p) => p.key === "water");
+      const harvest = layout.placements.find((p) => p.key === "harvest");
+      const msgs = [];
+      if (overlapCount > 0) msgs.push(`겹침 ${overlapCount}칸 — 밭·집·봇 위치 조정 필요`);
+      if (!harvest) msgs.push("수확봇 없음");
+      if (farm && water) {
+        const dist = Math.abs(farm.x - water.x) + Math.abs(farm.y - water.y);
+        if (dist > 4) msgs.push(`급수봇이 밭에서 멀음 (거리≈${dist})`);
+      }
+      el.innerHTML = msgs.length
+        ? `<div class="alert">${msgs.join(" · ")}</div>`
+        : `<div class="note" style="margin:0">치명적 겹침 없음 (세이브 기준)</div>`;
+    }
+
+    function renderList(layout) {
+      const ul = document.getElementById("building-list");
+      const items = layout.placements
+        .filter((p) => p.key !== "rusty")
+        .sort((a, b) => a.y - b.y || a.x - b.x);
+      ul.innerHTML = items.length
+        ? items.map((p) => `<li><strong>${p.label}</strong> ${p.w}×${p.h} → <strong>(${p.x},${p.y})</strong></li>`).join("")
+        : "<li>배치된 건물 없음</li>";
+    }
+
+    function buildOptimalH1(h1) {
+      const { xMin, xMax, yMin, yMax, rusty } = h1;
+      return {
+        ...h1,
+        save: "권장안 (H1)",
+        placements: [
+          { key: "rusty", label: "러스티 집", w: 8, h: 6, x: rusty.x, y: rusty.y },
+          { key: "farm4", label: "4×4 밭", w: 4, h: 4, x: 56, y: 0 },
+          { key: "farm4", label: "4×4 밭", w: 4, h: 4, x: 56, y: 4 },
+          { key: "water", label: "급수봇", w: 1, h: 2, x: 60, y: 3 },
+          { key: "harvest", label: "수확봇", w: 2, h: 1, x: 58, y: 2 },
+          { key: "farm4", label: "4×4 밭", w: 4, h: 4, x: 76, y: 0 },
+          { key: "farm4", label: "4×4 밭", w: 4, h: 4, x: 76, y: 4 },
+          { key: "water", label: "급수봇", w: 1, h: 2, x: 72, y: 3 },
+          { key: "harvest", label: "수확봇", w: 2, h: 1, x: 74, y: 2 },
+          { key: "storage", label: "저장유닛", w: 2, h: 2, x: 78, y: 2 },
+          { key: "converter", label: "전환기", w: 3, h: 3, x: 72, y: 5 },
+          { key: "well", label: "우물", w: 2, h: 2, x: 76, y: 5 },
+          { key: "haiku", label: "하이쿠 집", w: 4, h: 4, x: 82, y: 4 },
+        ],
+      };
+    }
+
+    function loadLayouts() {
+      if (!window.MASTER_LAYOUT_DATA) {
+        throw new Error("master-layout-data.js 필요 — open-layout.bat 실행");
+      }
+      const h1 = window.MASTER_LAYOUT_DATA.farms.find((f) => f.id === "h1");
+      const h0 = window.MASTER_LAYOUT_DATA.farms.find((f) => f.id === "h0");
+      const h1Current = { ...h1, placements: h1.fixed };
+      const h1Plan = {
+        ...h1,
+        save: h1.save + " + 신규 건설",
+        placements: [...h1.fixed, ...h1.plan.filter((p) => p.phase !== 99)],
+      };
+      const h0Current = { ...h0, placements: h0.fixed };
+
+      document.getElementById("meta-line").textContent =
+        `갱신: ${window.MASTER_LAYOUT_DATA.generated || ""} · 이동 없음 · <a href="master-layout.html">대배치도</a>`;
+
+      const r1 = renderMap("map-h1", h1Current, 26);
+      renderStats("stats-h1", h1Current);
+      renderAlert("alert-h1", h1Current, r1.overlaps);
+      document.getElementById("axis-h1").textContent = `x ${h1.xMin}→${h1.xMax} · 🔒 고정만`;
+
+      const r0 = renderMap("map-h0", h0Current, 10);
+      renderStats("stats-h0", h0Current);
+      renderAlert("alert-h0", h0Current, r0.overlaps);
+      document.getElementById("axis-h0").textContent =
+        `x ${h0.xMin}→${h0.xMax} · ${h0.fixed.length - 1}개 건물`;
+
+      renderMap("map-optimal", h1Plan, 26);
+      renderList(h1Current);
+
+      window._layouts = { h1, h0 };
+      document.querySelectorAll(".tabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.view).classList.add("active");
+          if (btn.dataset.view === "live-h0") renderList(h0);
+          if (btn.dataset.view === "live-h1") renderList(h1);
+        });
+      });
+    }
+
+    try { loadLayouts(); } catch (e) {
+      document.getElementById("meta-line").innerHTML =
+        `<span style="color:#a33">오류: ${e.message} — <code>open-layout.bat</code> 실행</span>`;
+    }
+  </script>
+</body>
+</html>

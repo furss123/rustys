@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rusty's Retirement — 대배치도</title>
+  <style>
+    :root {
+      --bg: #ebe6dc; --card: #fffef9; --border: #b8a88a;
+      --head: #4a3c28; --text: #2d2418; --muted: #6b5d4a;
+      --locked: #8a7a6a; --plan: transparent;
+      --rusty: #c47a3a; --farm4: #4a8e3c; --water: #4a8fc4;
+      --harvest: #d4a83a; --bio: #5a8a5a; --converter: #7a5cad;
+      --storage: #8b7355; --well: #6b8eb8; --haiku: #c97b5c; --mush: #9a7a9a;
+      --empty: #d4cbb8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Malgun Gothic", sans-serif;
+      background: var(--bg); color: var(--text);
+      padding: 1rem 1.25rem 2rem; line-height: 1.5;
+    }
+    h1 { font-size: 1.3rem; color: var(--head); }
+    .top { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0.5rem 0 1rem; }
+    .top select, .top button {
+      font: inherit; padding: 0.4rem 0.7rem; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .top button { cursor: pointer; background: #5a7a4a; color: #fff; border-color: #4a6a3a; }
+    .rule {
+      background: #fff8e8; border: 1px solid #d4b86a; border-radius: 8px;
+      padding: 0.65rem 0.9rem; font-size: 0.88rem; margin-bottom: 1rem;
+    }
+    .rule strong { color: #8a5020; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.45rem; margin-bottom: 1rem;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.55rem; font-size: 0.8rem;
+    }
+    .stat label { display: block; font-size: 0.65rem; color: var(--muted); }
+    .layout-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    @media (max-width: 1100px) { .layout-row { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.85rem; min-width: 0;
+    }
+    .panel h2 { font-size: 0.95rem; color: var(--head); margin-bottom: 0.5rem; }
+    .panel p { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .map-box {
+      overflow: auto; max-height: 75vh;
+      background: #1e241c; border-radius: 6px; padding: 3px;
+    }
+    .map { display: inline-grid; gap: 1px; background: #0e120c; }
+    .corner {
+      background: #1a2018; color: #7a8a72; font-size: 7px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cell {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 700; position: relative;
+    }
+    .cell.fixed { opacity: 1; }
+    .cell.plan {
+      background-image: repeating-linear-gradient(
+        -45deg, transparent, transparent 2px,
+        rgba(255,255,255,.15) 2px, rgba(255,255,255,.15) 4px
+      ) !important;
+      outline: 2px dashed #b8e090; outline-offset: -2px;
+      color: #e8ffd0;
+    }
+    .cell.empty { background: var(--empty) !important; opacity: 0.35; }
+    .cell.locked-tile { background: #0a0c08 !important; }
+    .cell.anchor { box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+    .cell .phase {
+      position: absolute; top: 1px; right: 2px; font-size: 7px;
+      background: rgba(0,0,0,.55); padding: 0 2px; border-radius: 2px;
+    }
+    .cell[data-tip]:hover::after {
+      content: attr(data-tip); position: absolute; z-index: 20;
+      bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%);
+      background: #111; color: #fff; padding: 4px 7px; border-radius: 4px;
+      font-size: 10px; font-weight: 400; white-space: nowrap; pointer-events: none;
+    }
+    .side { margin-top: 1rem; }
+    .phase-list { list-style: none; font-size: 0.82rem; max-height: 280px; overflow-y: auto; }
+    .phase-list li {
+      padding: 0.35rem 0; border-bottom: 1px solid var(--border);
+      display: flex; gap: 0.5rem; align-items: baseline;
+    }
+    .phase-list .n {
+      background: #5a7a4a; color: #fff; font-size: 0.7rem;
+      padding: 0.1rem 0.35rem; border-radius: 3px; flex-shrink: 0;
+    }
+    .phase-list .n.p99 { background: #7a6a8a; }
+    .phase-list .lock { color: var(--muted); font-size: 0.75rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; font-size: 0.75rem; margin-top: 0.5rem; }
+    .legend i { width: 11px; height: 11px; display: inline-block; border-radius: 2px; vertical-align: middle; }
+    .legend .plan-i { border: 2px dashed #6a9; background: #3a5a32; }
+    .foot { margin-top: 1rem; font-size: 0.78rem; color: var(--muted); }
+    .foot a { color: #1a5fb4; }
+  </style>
+</head>
+<body>
+  <h1>Rusty's Retirement — 대배치도</h1>
+  <div class="rule">
+    <strong>이동 전제 없음.</strong> 이미 지은 건물(🔒)은 그대로 두고,
+    <strong>빈 해금 칸에만</strong> 신규 건설 순서(점선·번호)를 제안합니다.
+    건물 크기는 <a href="rustys-retirement-buildings.html">건물 정리표</a> 기준입니다.
+  </div>
+
+  <div class="top">
+    <label>농장 <select id="farm-select"></select></label>
+    <label>보기 <select id="mode-select">
+      <option value="combined">합성 (고정+계획)</option>
+      <option value="fixed">고정만 (현재)</option>
+      <option value="plan">신규 건설 계획만</option>
+    </select></label>
+    <button type="button" id="btn-refresh">데이터 새로고침</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="layout-row">
+    <div class="panel">
+      <h2 id="map-title">맵</h2>
+      <p id="map-desc"></p>
+      <div class="map-box"><div id="map-root"></div></div>
+      <div class="legend">
+        <span><i style="background:var(--rusty)"></i> 🔒 고정(이동 불가 전제)</span>
+        <span><i class="plan-i"></i> 점선 = 신규 건설 제안</span>
+        <span><i style="background:var(--empty)"></i> 빈 해금 칸</span>
+        <span><i style="background:#0a0c08"></i> 미해금</span>
+      </div>
+    </div>
+    <div class="panel side">
+      <h2>건설 순서 (신규만)</h2>
+      <ul class="phase-list" id="phase-list"></ul>
+      <h2 style="margin-top:1rem">🔒 현재 고정 배치</h2>
+      <ul class="phase-list" id="fixed-list"></ul>
+    </div>
+  </div>
+
+  <p class="foot">
+    데이터: <code>master-layout-data.js</code> · 갱신: <code>refresh-layout.bat</code>
+  </p>
+
+  <script src="master-layout-data.js"></script>
+  <script>
+    const TYPES = {
+      rusty: { c: "var(--rusty)", s: "R", label: "러스티 집" },
+      farm4: { c: "var(--farm4)", s: "4", label: "4×4 밭" },
+      water: { c: "var(--water)", s: "W", label: "급수봇" },
+      harvest: { c: "var(--harvest)", s: "v", label: "수확봇" },
+      bio: { c: "var(--bio)", s: "B", label: "바이오봇" },
+      converter: { c: "var(--converter)", s: "C", label: "전환기" },
+      storage: { c: "var(--storage)", s: "S", label: "저장" },
+      well: { c: "var(--well)", s: "◆", label: "우물" },
+      haiku: { c: "var(--haiku)", s: "K", label: "하이쿠" },
+      mush: { c: "var(--mush)", s: "m", label: "버섯" },
+      empty: { c: "var(--empty)", s: "", label: "빈칸" },
+    };
+
+    let DATA = null;
+
+    function cellPx(farm) {
+      const w = farm.xMax - farm.xMin + 1;
+      return farm.id === "h0" ? Math.max(6, Math.min(10, Math.floor(900 / w))) : 24;
+    }
+
+    function renderMap(farm, mode) {
+      const { xMin, xMax, yMin, yMax, fixed, plan } = farm;
+      const gw = xMax - xMin + 1, gh = yMax - yMin + 1;
+      const ch = cellPx(farm), rh = Math.round(ch * 0.72);
+
+      const grid = Array.from({ length: gh }, () =>
+        Array.from({ length: gw }, () => ({ kind: "empty", tip: "", anchor: false, phase: null }))
+      );
+
+      const cellMap = {};
+      (farm.cells || []).forEach((c) => { cellMap[`${c.x},${c.y}`] = c.state; });
+
+      function stamp(list, isFixed) {
+        for (const p of list) {
+          if (!isFixed && mode === "fixed") continue;
+          if (isFixed && mode === "plan") continue;
+          const tip = (isFixed ? "🔒 " : "신규 ") + p.label + ` ${p.w}×${p.h} @(${p.x},${p.y})`;
+          for (let dy = 0; dy < p.h; dy++) {
+            for (let dx = 0; dx < p.w; dx++) {
+              const gx = p.x - xMin + dx, gy = p.y - yMin + dy;
+              if (!grid[gy]?.[gx]) continue;
+              grid[gy][gx] = {
+                kind: isFixed ? "fixed" : "plan",
+                key: p.key,
+                tip,
+                anchor: dx === 0 && dy === 0,
+                phase: isFixed ? null : p.phase,
+              };
+            }
+          }
+        }
+      }
+
+      stamp(fixed, true);
+      stamp(plan, false);
+
+      for (let gy = 0; gy < gh; gy++) {
+        for (let gx = 0; gx < gw; gx++) {
+          const x = gx + xMin, y = gy + yMin;
+          const g = grid[gy][gx];
+          if (g.kind !== "empty") continue;
+          const st = cellMap[`${x},${y}`] || "locked";
+          if (st === "empty" && mode !== "fixed") {
+            grid[gy][gx] = { kind: "empty", tip: `빈 칸 (${x},${y})`, anchor: false, phase: null };
+          } else if (st === "locked") {
+            grid[gy][gx] = { kind: "locked", tip: "", anchor: false, phase: null };
+          }
+        }
+      }
+
+      const root = document.getElementById("map-root");
+      root.innerHTML = "";
+      const map = document.createElement("div");
+      map.className = "map";
+      map.style.gridTemplateColumns = `${ch}px repeat(${gw}, ${ch}px)`;
+      map.style.gridTemplateRows = `${rh}px repeat(${gh}, ${ch}px)`;
+
+      const c0 = document.createElement("div");
+      c0.className = "corner";
+      c0.style.width = c0.style.height = ch + "px";
+      map.appendChild(c0);
+
+      const step = gw > 48 ? 5 : gw > 24 ? 2 : 1;
+      for (let gx = 0; gx < gw; gx++) {
+        const h = document.createElement("div");
+        h.className = "corner";
+        h.style.width = ch + "px";
+        h.style.height = rh + "px";
+        if (gx % step === 0 || gx === gw - 1) {
+          h.textContent = (gx + xMin) % 10;
+          h.title = "x=" + (gx + xMin);
+        }
+        map.appendChild(h);
+      }
+
+      for (let gy = 0; gy < gh; gy++) {
+        const yl = document.createElement("div");
+        yl.className = "corner";
+        yl.style.width = ch + "px";
+        yl.style.height = ch + "px";
+        yl.textContent = "y" + (gy + yMin);
+        map.appendChild(yl);
+
+        for (let gx = 0; gx < gw; gx++) {
+          const g = grid[gy][gx];
+          const t = TYPES[g.key] || TYPES.empty;
+          const d = document.createElement("div");
+          d.className = "cell " + g.kind;
+          d.style.width = d.style.height = ch + "px";
+          if (g.kind === "fixed" || g.kind === "plan") {
+            d.style.background = t.c;
+            d.style.color = "#fff";
+            d.textContent = g.anchor ? t.s : "";
+          }
+          if (g.anchor) d.classList.add("anchor");
+          if (g.tip) d.setAttribute("data-tip", g.tip);
+          if (g.phase != null && g.kind === "plan") {
+            const badge = document.createElement("span");
+            badge.className = "phase";
+            badge.textContent = g.phase === 99 ? "m" : g.phase;
+            d.appendChild(badge);
+          }
+          map.appendChild(d);
+        }
+      }
+      root.appendChild(map);
+    }
+
+    function renderLists(farm) {
+      const pl = document.getElementById("phase-list");
+      const fl = document.getElementById("fixed-list");
+      const sorted = [...farm.plan].sort((a, b) => a.phase - b.phase);
+      pl.innerHTML = sorted.map((p) => `
+        <li>
+          <span class="n ${p.phase === 99 ? "p99" : ""}">${p.phase === 99 ? "m" : p.phase}</span>
+          <span><strong>${p.label}</strong> (${p.x},${p.y}) ${p.w}×${p.h}</span>
+        </li>`).join("") || "<li>추가 신규 건설 없음</li>";
+
+      fl.innerHTML = farm.fixed.map((p) => `
+        <li><span class="lock">🔒</span> <strong>${p.label}</strong> (${p.x},${p.y}) ${p.w}×${p.h}</li>
+      `).join("");
+    }
+
+    function renderStats(farm) {
+      const empty = (farm.cells || []).filter((c) => c.state === "empty").length;
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><label>세이브</label><strong>${farm.save.replace(".txt","")}</strong></div>
+        <div class="stat"><label>예비 부품</label><strong>${(farm.spareParts||0).toLocaleString()}</strong></div>
+        <div class="stat"><label>바이오 연료</label><strong>${farm.biofuel||0}</strong></div>
+        <div class="stat"><label>해금</label><strong>x${farm.xMin}~${farm.xMax} · y${farm.yMin}~${farm.yMax}</strong></div>
+        <div class="stat"><label>🔒 고정</label><strong>${farm.fixed.length}개</strong></div>
+        <div class="stat"><label>신규 제안</label><strong>${farm.plan.filter(p=>p.phase!==99).length}건</strong></div>
+        <div class="stat"><label>빈 칸</label><strong>${empty}</strong></div>
+      `;
+    }
+
+    function render() {
+      const farm = DATA.farms.find((f) => f.id === document.getElementById("farm-select").value);
+      const mode = document.getElementById("mode-select").value;
+      document.getElementById("map-title").textContent =
+        farm.id === "h1" ? "H1 가을 잎 (32×8)" : "H0 메인 (144×8)";
+      document.getElementById("map-desc").textContent =
+        mode === "fixed" ? "현재 세이브 그대로 — 이동·철거 가정 없음" :
+        mode === "plan" ? "앞으로 지을 위치만 표시" :
+        "회색=빈칸 · 실선=고정 · 점선=신규 건설";
+      renderStats(farm);
+      renderMap(farm, mode);
+      renderLists(farm);
+    }
+
+    function load() {
+      if (!window.MASTER_LAYOUT_DATA) {
+        throw new Error("master-layout-data.js 를 찾을 수 없습니다. open-layout.bat 실행");
+      }
+      DATA = window.MASTER_LAYOUT_DATA;
+      const sel = document.getElementById("farm-select");
+      sel.innerHTML = DATA.farms.map((f) =>
+        `<option value="${f.id}">${f.id.toUpperCase()} — ${f.save}</option>`
+      ).join("");
+      sel.value = "h1";
+      render();
+    }
+
+    document.getElementById("farm-select").addEventListener("change", render);
+    document.getElementById("mode-select").addEventListener("change", render);
+    document.getElementById("btn-refresh").addEventListener("click", load);
+
+    try { load(); } catch (e) {
+      document.body.insertAdjacentHTML("beforeend",
+        `<p style="color:#a33;margin-top:1rem"><strong>${e.message}</strong><br>
+        <code>D:\\rustys\\start-with-game.bat</code> 실행</p>`);
+    }
+
+    // 게임 연동: 세이브 갱신 시 자동 리로드 (로컬 서버)
+    setInterval(async () => {
+      try {
+        const res = await fetch("master-layout-data.json?t=" + Date.now());
+        if (!res.ok) return;
+        const fresh = await res.json();
+        if (fresh.generated !== DATA?.generated) {
+          DATA = fresh;
+          render();
+          console.log("배치 데이터 갱신:", fresh.generated);
+        }
+      } catch (_) {}
+    }, 2500);
+  </script>
+</body>
+</html>

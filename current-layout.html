@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>H1 배치 도구 — 현재 + 추천</title>
+  <style>
+    :root {
+      --tile: 1cm;
+      --tile-gap: 0;
+      --corner-col: 1.2cm;
+      --corner-row: 0.95cm;
+      --bg: #e8e2d6; --card: #fffef9; --border: #b8a88a;
+      --head: #3d3020; --muted: #6b5d4a;
+      --rusty: #c47a3a; --rusty-in: #a86830;
+      --farm4: #4a8e3c; --farm3: #3d7a32; --farm2: #356e2c;
+      --water: #4a8fc4; --harvest: #d4a83a; --bio: #5a8a5a;
+      --converter: #7a5cad; --well: #6b8eb8; --storage: #8b7355;
+      --haiku: #c97b5c; --bench: #7a6a5a; --pot: #6a8a4a;
+      --river: #3a6a9a; --empty: #d4cbb8;
+      --overlap: #c44a4a; --path: #9a7a5a;
+      --rec: #7ec87e; --rec-best: #b8f0a0; --user: #e8c84a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Malgun Gothic", sans-serif;
+      background: var(--bg); color: var(--head);
+      height: 100vh; overflow: hidden;
+      padding: 0.45rem 0.6rem 0.5rem; line-height: 1.35;
+      display: flex; flex-direction: column;
+    }
+    .app-header { flex-shrink: 0; }
+    h1 { font-size: 1.05rem; margin-bottom: 0.1rem; }
+    .sub { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .wrap {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(248px, 292px);
+      gap: 0.55rem; align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      .wrap { grid-template-columns: 1fr; }
+      .panel.side { max-height: none; }
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.55rem 0.6rem;
+      min-height: 0;
+    }
+    .panel.map-panel {
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel.side {
+      display: grid;
+      grid-template-rows: minmax(0, 1.55fr) minmax(0, 0.75fr) minmax(0, 0.95fr) auto;
+      gap: 0.28rem; overflow: hidden; padding: 0.5rem 0.55rem;
+    }
+    .side-block {
+      min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.28rem;
+      font-size: 0.68rem; margin-bottom: 0.3rem; flex-shrink: 0;
+    }
+    .stats div { background: #f5f0e6; border-radius: 5px; padding: 0.22rem 0.35rem; }
+    .stats label { display: block; font-size: 0.58rem; color: var(--muted); }
+    .map-panel .hint {
+      flex-shrink: 0; margin-bottom: 0.25rem; font-size: 0.7rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .map-scroll-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .map-scroll-label {
+      flex-shrink: 0; font-size: 0.65rem; color: var(--muted); margin-bottom: 0.2rem;
+    }
+    .map-box {
+      flex: 1; min-height: 0; width: 100%;
+      overflow-x: auto; overflow-y: auto;
+      overscroll-behavior: contain;
+      background: #1a2018; border-radius: 6px; padding: 3px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .map-box:focus { outline: 2px solid #5a7a4a; outline-offset: 1px; }
+    .map {
+      display: inline-grid; gap: var(--tile-gap); background: #0a0c08;
+      border: 1px solid #3a4a32;
+    }
+    .corner {
+      background: #252a22; color: #8a9a82; font-size: 0.32cm;
+      display: flex; align-items: center; justify-content: center; font-weight: 600;
+    }
+    .cell {
+      width: var(--tile); height: var(--tile); min-width: var(--tile); min-height: var(--tile);
+      box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.38cm; font-weight: 700; color: #fff;
+      position: relative; cursor: default; user-select: none;
+    }
+    .cell.empty { cursor: crosshair; }
+    .cell.rec { cursor: pointer; }
+    .cell.anchor { outline: 2px solid rgba(255,255,255,.8); outline-offset: -2px; z-index: 3; }
+    .cell.rec {
+      outline: 2px dashed var(--rec-best); outline-offset: -2px;
+      box-shadow: inset 0 0 0 3px rgba(126,200,126,.35);
+    }
+    .cell.rec-best {
+      outline: 3px solid #fff; animation: pulse 1.2s ease infinite;
+    }
+    .cell.user-placed { outline: 2px solid var(--user); }
+    .cell.user-sim { cursor: grab; }
+    .cell.user-sim.dragging { cursor: grabbing; opacity: 0.45; }
+    .cell.drag-ghost-ok {
+      outline: 2px dashed #b8f0a0; box-shadow: inset 0 0 0 2px rgba(180,240,140,.4);
+    }
+    .cell.drag-ghost-bad {
+      outline: 2px dashed #e88; box-shadow: inset 0 0 0 2px rgba(255,120,120,.35);
+    }
+    .cell.preview-ok {
+      box-shadow: inset 0 0 0 3px #9ef06a, inset 0 0 12px rgba(140,240,100,.45);
+      z-index: 6;
+    }
+    .cell.preview-bad {
+      box-shadow: inset 0 0 0 3px #e85555, inset 0 0 10px rgba(240,80,80,.5);
+      background: rgba(200,50,50,.42) !important;
+      z-index: 6;
+    }
+    .map-box.place-active { cursor: crosshair; }
+  @keyframes pulse { 50% { outline-color: var(--rec-best); } }
+    .cell .rank {
+      position: absolute; top: 0.05cm; left: 0.08cm; font-size: 0.28cm;
+      background: rgba(0,0,0,.65); padding: 0 3px; border-radius: 2px;
+    }
+    .cell[data-tip]:hover::after {
+      content: attr(data-tip); position: absolute; z-index: 40;
+      bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
+      background: #111; color: #fff; padding: 4px 8px; border-radius: 4px;
+      font-size: 10px; font-weight: 400; white-space: nowrap; pointer-events: none;
+    }
+    .cell.river { background: var(--river) !important; color: #cfe8ff; }
+    .cell.empty { background: var(--empty) !important; opacity: 0.4; color: #555; }
+    .cell.path { background: var(--path) !important; opacity: 0.65; }
+    .cell.overlap { background: var(--overlap) !important; }
+    .cell.visual { outline: 1px dashed rgba(255,255,255,.4); }
+    .legend {
+      flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 0.45rem;
+      font-size: 0.62rem; margin-top: 0.25rem; max-height: 1.6rem; overflow: hidden;
+    }
+    .legend i { width: 9px; height: 9px; display: inline-block; border-radius: 2px; vertical-align: middle; }
+    .side h2 {
+      font-size: 0.8rem; margin: 0 0 0.15rem; color: var(--head); flex-shrink: 0;
+    }
+    .side .hint {
+      font-size: 0.65rem; color: var(--muted); margin-bottom: 0.2rem; line-height: 1.25;
+      flex-shrink: 0;
+    }
+    .catalog {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.22rem;
+      flex: 1; min-height: 0; overflow-y: auto; align-content: start;
+    }
+    .catalog button {
+      display: flex; align-items: center; gap: 0.28rem; width: 100%;
+      text-align: left; font: inherit; font-size: 0.7rem;
+      padding: 0.28rem 0.35rem; border-radius: 5px;
+      border: 1px solid var(--border); background: #faf7f0; cursor: pointer;
+    }
+    .catalog button:hover { background: #f0ebe0; }
+    .catalog button.active {
+      border-color: #4a7a3a; background: #e8f4e0; box-shadow: inset 0 0 0 1px #4a7a3a;
+    }
+    .catalog button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .catalog button.terrain { border-style: dashed; background: #e8f0f8; }
+    .catalog button.terrain.active { background: #d0e4f4; border-color: #3a6a9a; }
+    .cell.river-pick {
+      outline: 2px solid #fff; box-shadow: 0 0 6px #7ec8ff;
+      z-index: 2;
+    }
+    .catalog .swatch { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
+    .catalog .meta { color: var(--muted); font-size: 0.62rem; margin-left: auto; }
+    .rec-list {
+      list-style: none; font-size: 0.68rem; flex: 1; min-height: 0;
+      overflow-y: auto;
+    }
+    .rec-list li {
+      padding: 0.22rem 0.3rem; border-bottom: 1px solid #e8dfd0;
+      cursor: pointer; border-radius: 3px; line-height: 1.25;
+    }
+    .rec-list li:hover, .rec-list li.active { background: #e8f4e0; }
+    .rec-list .n {
+      display: inline-block; min-width: 1.2rem; text-align: center;
+      background: #5a7a4a; color: #fff; font-size: 0.68rem;
+      padding: 0.05rem 0.25rem; border-radius: 3px; margin-right: 0.35rem;
+    }
+    .rec-list .n.best { background: #2a6a2a; }
+    .placed-list {
+      list-style: none; font-size: 0.68rem; flex: 1; min-height: 0; overflow-y: auto;
+    }
+    .placed-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.18rem 0; border-bottom: 1px solid #e8dfd0; gap: 0.25rem;
+    }
+    .placed-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .placed-list button {
+      font-size: 0.62rem; padding: 0.1rem 0.3rem; cursor: pointer; flex-shrink: 0;
+      border: 1px solid var(--border); border-radius: 3px; background: #fff;
+    }
+    .toolbar {
+      display: flex; gap: 0.25rem; flex-wrap: nowrap; margin-top: 0.2rem; flex-shrink: 0;
+    }
+    .toolbar button {
+      font: inherit; font-size: 0.65rem; padding: 0.22rem 0.4rem;
+      border-radius: 5px; border: 1px solid var(--border); background: #faf7f0; cursor: pointer;
+      flex: 1; min-width: 0;
+    }
+    .toolbar button.primary { background: #5a7a4a; color: #fff; border-color: #4a6a3a; }
+    .fixed-mini {
+      font-size: 0.62rem; color: var(--muted); line-height: 1.25;
+      overflow-y: auto; max-height: 2.4rem;
+    }
+    .fixed-mini li { margin: 0.1rem 0 0.1rem 0.85rem; }
+    .tag {
+      font-size: 0.62rem; padding: 0.05rem 0.3rem; border-radius: 3px;
+      background: #e8dfd0; margin-left: 0.25rem;
+    }
+    .mode-bar {
+      display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.3rem;
+    }
+    .mode-bar button {
+      font: inherit; font-size: 0.72rem; padding: 0.28rem 0.55rem;
+      border-radius: 6px; border: 1px solid var(--border); background: #faf7f0; cursor: pointer;
+    }
+    .mode-bar button.on { background: #5a7a4a; color: #fff; border-color: #4a6a3a; }
+    .mode-bar button.warn { background: #c47a3a; color: #fff; border-color: #a06028; }
+    body.zero-mode .panel.map-panel { box-shadow: inset 0 0 0 2px #5a7a4a; }
+    body.free-place-mode .panel.map-panel { box-shadow: inset 0 0 0 2px #8a7a4a; }
+    body.recommend-mode .panel.map-panel { box-shadow: inset 0 0 0 2px #4a7a9a; }
+    .mode-bar.place-mode { margin-top: -0.15rem; margin-bottom: 0.3rem; }
+    .mode-bar.place-mode button.rec-on { background: #4a6a8a; color: #fff; border-color: #3a5a7a; }
+    .cell.free-valid {
+      outline: 1px dashed rgba(255,255,255,.45); cursor: crosshair;
+      box-shadow: inset 0 0 0 2px rgba(200,220,160,.25);
+    }
+    .cell.river-valid {
+      outline: 1px dashed rgba(120,180,240,.55); cursor: crosshair;
+      box-shadow: inset 0 0 0 2px rgba(80,140,220,.3);
+    }
+    .cell.pad-zone { background: #b0a898 !important; opacity: 0.55; }
+    .cell.locked-zone { background: #a09888 !important; opacity: 0.42; cursor: not-allowed; }
+    .cell.unlock-edge-l {
+      box-shadow: inset 5px 0 0 #e8a020, inset 0 0 0 1px rgba(232, 160, 32, 0.35);
+      z-index: 4;
+    }
+    .cell.unlock-edge-r {
+      box-shadow: inset -5px 0 0 #e8a020, inset 0 0 0 1px rgba(232, 160, 32, 0.35);
+      z-index: 4;
+    }
+    body.adjust-unlock-mode .cell.unlock-edge-l,
+    body.adjust-unlock-mode .cell.unlock-edge-r {
+      cursor: ew-resize; z-index: 7;
+    }
+    body.adjust-unlock-mode .cell.unlock-edge-l:hover,
+    body.adjust-unlock-mode .cell.unlock-edge-r:hover {
+      filter: brightness(1.15);
+    }
+    .unlock-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem;
+      font-size: 0.62rem; margin-bottom: 0.28rem; flex-shrink: 0;
+      padding: 0.35rem 0.45rem; background: #f5f0e6; border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .unlock-bar label.title { font-weight: 700; margin-right: 0.15rem; }
+    .unlock-bar input[type="number"] {
+      width: 2.75rem; font: inherit; font-size: 0.62rem; padding: 0.15rem 0.2rem;
+      border: 1px solid var(--border); border-radius: 3px;
+    }
+    .unlock-bar input[type="range"] { width: 3.8rem; vertical-align: middle; }
+    .unlock-bar button {
+      font: inherit; font-size: 0.6rem; padding: 0.18rem 0.4rem;
+      border: 1px solid var(--border); border-radius: 4px; background: #faf7f0; cursor: pointer;
+    }
+    .unlock-bar button.on { background: #e8a020; color: #fff; border-color: #c08010; }
+    body.erase-mode .cell.user-sim { cursor: pointer; outline-color: #e88; }
+    .catalog button.erase {
+      border-color: #c88; background: #f8e8e8; grid-column: 1 / -1;
+    }
+    .catalog button.erase.active { background: #e8b8b8; border-color: #a44; }
+    .rec-panel-muted { font-size: 0.65rem; color: var(--muted); padding: 0.15rem 0; line-height: 1.25; }
+    .rec-panel-muted button {
+      margin-top: 0.5rem; font: inherit; font-size: 0.8rem; padding: 0.4rem 0.7rem;
+      border-radius: 6px; border: 1px solid var(--border); background: #e8f4e0; cursor: pointer; width: 100%;
+    }
+    .full-rec-bar {
+      display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.25rem; flex-shrink: 0;
+    }
+    .full-rec-bar button {
+      font: inherit; font-size: 0.65rem; padding: 0.28rem 0.45rem;
+      border-radius: 5px; border: 1px solid var(--border); background: #e8f4e0; cursor: pointer; flex: 1;
+    }
+    .full-rec-bar button.primary { background: #4a6a8a; color: #fff; border-color: #3a5a7a; }
+    .cell.layout-preview {
+      outline: 2px dashed rgba(184, 240, 160, 0.9);
+      outline-offset: -1px;
+      z-index: 5;
+    }
+    .cell .layout-label {
+      position: absolute; z-index: 8; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      font-size: 0.26cm; font-weight: 600; line-height: 1.1; text-align: center;
+      color: #fff; background: rgba(20, 40, 20, 0.82); padding: 1px 3px;
+      border-radius: 2px; max-width: 95%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      pointer-events: none;
+    }
+    .save-section { flex-shrink: 0; margin-bottom: 0.25rem; }
+    .save-hint {
+      font-size: 0.58rem; color: var(--muted); line-height: 1.2; margin-bottom: 0.2rem;
+    }
+    .save-bar {
+      display: flex; gap: 0.22rem; margin-bottom: 0.2rem; flex-wrap: wrap;
+    }
+    .save-bar input {
+      flex: 1 1 100%; min-width: 0; font: inherit; font-size: 0.65rem; padding: 0.22rem 0.35rem;
+      border: 1px solid var(--border); border-radius: 4px;
+    }
+    .save-bar button {
+      font: inherit; font-size: 0.62rem; padding: 0.22rem 0.4rem;
+      border: 1px solid var(--border); border-radius: 4px; background: #faf7f0; cursor: pointer;
+      flex: 1; min-width: 0;
+    }
+    .save-bar button.primary { background: #5a7a4a; color: #fff; border-color: #4a6a3a; }
+    .saved-list {
+      list-style: none; font-size: 0.62rem; max-height: 4.8rem; overflow-y: auto;
+      margin-bottom: 0.2rem; flex-shrink: 0; background: #f8f4ec; border-radius: 4px; padding: 0.1rem 0.25rem;
+    }
+    .saved-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.18rem 0; border-bottom: 1px solid #e8dfd0; gap: 0.2rem;
+    }
+    .saved-list li:last-child { border-bottom: none; }
+    .saved-list .save-meta { color: var(--muted); font-size: 0.55rem; }
+    .saved-list button { font-size: 0.58rem; padding: 0.08rem 0.28rem; cursor: pointer; flex-shrink: 0; }
+    #layout-file-input { display: none; }
+    body.full-layout-preview .panel.map-panel { box-shadow: inset 0 0 0 2px #6a9a6a; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>H1 배치 도구 — 현재 + 추천</h1>
+    <p class="sub" id="sub-desc">오른쪽에서 건물을 고르면 추천 위치가 표시됩니다.</p>
+    <div class="mode-bar">
+      <button type="button" id="btn-zero-mode" class="on">제로 모드 (빈 맵)</button>
+      <button type="button" id="btn-save-mode">세이브 반영</button>
+      <button type="button" id="btn-start-zero" class="warn">제로에서 다시 시작</button>
+    </div>
+    <div class="mode-bar place-mode">
+      <button type="button" id="btn-free-place" class="on">① 자유 배치</button>
+      <button type="button" id="btn-recommend-mode">② 추천 모드</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="panel map-panel">
+      <div class="stats" id="stats"></div>
+      <div class="unlock-bar" id="unlock-bar">
+        <span class="title">해금 경계</span>
+        <label>좌 x</label>
+        <input type="number" id="unlock-xmin-num" step="1" />
+        <input type="range" id="unlock-xmin-range" />
+        <span>~</span>
+        <label>우 x</label>
+        <input type="range" id="unlock-xmax-range" />
+        <input type="number" id="unlock-xmax-num" step="1" />
+        <button type="button" id="btn-adjust-unlock" title="주황선 드래그로 이동">경계 드래그</button>
+        <button type="button" id="btn-unlock-reset" title="세이브 export 기본값">기본값</button>
+      </div>
+      <p class="hint" id="mode-hint">건물을 선택하세요.</p>
+      <div class="map-scroll-wrap">
+        <p class="map-scroll-label" id="map-scroll-label">맵 — 좌우 스크롤 · <strong id="unlock-range-label">해금</strong> 안에서만 배치</p>
+        <div class="map-box" id="map-box" tabindex="0"><div id="map-root"></div></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="panel side">
+      <div class="side-block side-catalog">
+        <h2>건설 · 지형</h2>
+        <p class="hint" id="catalog-hint">제로: 먼저 러스티 집</p>
+        <div class="catalog" id="catalog"></div>
+      </div>
+
+      <div class="side-block side-rec">
+        <h2 id="rec-title">추천 · 일괄</h2>
+        <div class="full-rec-bar">
+          <button type="button" id="btn-full-rec" class="primary">일괄 추천</button>
+          <button type="button" id="btn-full-apply">적용</button>
+          <button type="button" id="btn-full-clear">숨기기</button>
+        </div>
+        <ul class="rec-list" id="rec-list"></ul>
+      </div>
+
+      <div class="side-block side-placed">
+        <h2>내 배치 · 저장</h2>
+        <div class="save-section">
+          <p class="save-hint">자동: 브라우저에 마지막 배치 유지 · 아래는 이름 붙여 보관</p>
+          <div class="save-bar">
+            <input type="text" id="save-name" placeholder="저장 이름 (예: 가을 1안)" maxlength="40" />
+            <button type="button" id="btn-save-layout" class="primary" title="Ctrl+S">이름 저장</button>
+            <button type="button" id="btn-export-json">JSON↓</button>
+            <button type="button" id="btn-import-json">JSON↑</button>
+          </div>
+          <ul class="saved-list" id="saved-list"></ul>
+        </div>
+        <input type="file" id="layout-file-input" accept=".json,application/json" />
+        <ul class="placed-list" id="placed-list"></ul>
+        <div class="toolbar">
+          <button type="button" id="btn-undo">취소</button>
+          <button type="button" id="btn-clear">전부</button>
+          <button type="button" class="primary" id="btn-export">복사</button>
+        </div>
+      </div>
+
+      <div class="side-block side-fixed">
+        <h2 id="fixed-title">맵 상태</h2>
+        <ul class="fixed-mini" id="fixed-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="current-layout-data.js"></script>
+  <script src="placement-rules.js"></script>
+  <script>
+    const D = window.CURRENT_LAYOUT_DATA;
+    const TILE = "var(--tile)";
+    const CORNER_COL = "var(--corner-col)";
+    const CORNER_ROW = "var(--corner-row)";
+    const LS_KEY = "rustys-h1-user-placements";
+    const LS_ZERO = "rustys-h1-zero-mode";
+    const LS_PLACE = "rustys-h1-place-mode";
+    const LS_SAVES = "rustys-h1-layout-saves";
+    const LS_UNLOCK = "rustys-h1-unlock-bounds";
+    const MAP_PAD_X = 30;
+
+    const TYPES = {
+      rusty: { c: "var(--rusty)", s: "R", label: "러스티 집 6×8" },
+      rusty_in: { c: "var(--rusty-in)", s: "·", label: "집 내부" },
+      farm4: { c: "var(--farm4)", s: "4", label: "4×4 밭" },
+      farm3: { c: "var(--farm3)", s: "3", label: "3×3 밭" },
+      farm2: { c: "var(--farm2)", s: "2", label: "2×2 밭" },
+      pot: { c: "var(--pot)", s: "p", label: "화분" },
+      water: { c: "var(--water)", s: "W", label: "급수봇" },
+      harvest: { c: "var(--harvest)", s: "v", label: "수확봇" },
+      bio: { c: "var(--bio)", s: "B", label: "바이오봇" },
+      converter: { c: "var(--converter)", s: "C", label: "전환기" },
+      well: { c: "var(--well)", s: "◆", label: "우물" },
+      storage: { c: "var(--storage)", s: "S", label: "저장유닛" },
+      haiku: { c: "var(--haiku)", s: "K", label: "하이쿠 집" },
+      bench: { c: "var(--bench)", s: "b", label: "벤치" },
+      overlap: { c: "var(--overlap)", s: "!", label: "겹침" },
+      path: { c: "var(--path)", s: "_", label: "통로" },
+      empty: { c: "var(--empty)", s: "", label: "빈칸" },
+      river: { c: "var(--river)", s: "~", label: "강" },
+    };
+
+    const RUSTY_DEF = { key: "rusty", label: "러스티 집 6×8", w: 6, h: 8 };
+    const RIVER_DEF = { key: "river", label: "강 (1칸)", w: 1, h: 1, terrain: true };
+    const ERASE_DEF = { key: "_erase", label: "지우개", erase: true };
+    const CATALOG = [
+      { key: "harvest", label: "수확봇", w: 2, h: 1 },
+      { key: "farm4", label: "4×4 밭", w: 4, h: 4 },
+      { key: "farm3", label: "3×3 밭", w: 3, h: 3 },
+      { key: "farm2", label: "2×2 밭", w: 2, h: 2 },
+      { key: "water", label: "급수봇", w: 1, h: 2 },
+      { key: "storage", label: "저장유닛", w: 2, h: 2 },
+      { key: "well", label: "우물", w: 2, h: 2 },
+      { key: "converter", label: "전환기", w: 3, h: 3 },
+      { key: "bio", label: "바이오연료봇", w: 2, h: 1 },
+      { key: "haiku", label: "하이쿠 집", w: 4, h: 4 },
+      { key: "bench", label: "벤치", w: 2, h: 1 },
+      { key: "pot", label: "화분", w: 1, h: 1 },
+    ];
+
+    const state = {
+      selected: null,
+      recommendations: [],
+      highlightAnchor: null,
+      userPlacements: JSON.parse(localStorage.getItem(LS_KEY) || "[]"),
+      zeroMode: localStorage.getItem(LS_ZERO) !== "false",
+      placementMode: localStorage.getItem(LS_PLACE) || "free",
+      drag: null,
+      dragPreview: null,
+      hoverPreview: null,
+      fullLayoutPreview: null,
+      fullLayoutWarnings: [],
+      unlockBounds: null,
+      adjustUnlock: false,
+      boundaryDrag: null,
+    };
+
+    try {
+      const rawUnlock = localStorage.getItem(LS_UNLOCK);
+      if (rawUnlock) state.unlockBounds = JSON.parse(rawUnlock);
+    } catch (_) { /* ignore */ }
+
+    function isRecommendMode() {
+      return state.placementMode === "recommend";
+    }
+
+    function isFreePlaceMode() {
+      return state.placementMode === "free";
+    }
+
+    const cellMap = {};
+    D.cells.forEach((c) => { cellMap[`${c.x},${c.y}`] = c.state; });
+
+    const saveRusty = D.rusty || D.fixed.find((p) => p.key === "rusty");
+
+    function getMapBounds() {
+      return {
+        xMin: D.xMin - MAP_PAD_X,
+        xMax: D.xMax + MAP_PAD_X,
+        yMin: D.yMin,
+        yMax: D.yMax,
+      };
+    }
+
+    function getDefaultUnlockBounds() {
+      const u = D.unlock;
+      if (u && Number.isFinite(u.xMin) && Number.isFinite(u.xMax)) {
+        return {
+          xMin: u.xMin,
+          xMax: u.xMax,
+          yMin: u.yMin ?? D.yMin,
+          yMax: u.yMax ?? D.yMax,
+        };
+      }
+      return {
+        xMin: D.unlockXMin ?? D.xMin + 1,
+        xMax: D.unlockXMax ?? D.xMax - 1,
+        yMin: D.yMin,
+        yMax: D.yMax,
+      };
+    }
+
+    function clampUnlockX(x) {
+      const mb = getMapBounds();
+      return Math.max(mb.xMin, Math.min(mb.xMax, Math.round(x)));
+    }
+
+    /** 사용자 조정 가능 — localStorage·슬라이더·드래그 */
+    function getUnlockBounds() {
+      const def = getDefaultUnlockBounds();
+      const o = state.unlockBounds;
+      let xMin = Number.isFinite(o?.xMin) ? o.xMin : def.xMin;
+      let xMax = Number.isFinite(o?.xMax) ? o.xMax : def.xMax;
+      xMin = clampUnlockX(xMin);
+      xMax = clampUnlockX(xMax);
+      if (xMin > xMax) {
+        const t = xMin;
+        xMin = xMax;
+        xMax = t;
+      }
+      if (xMax - xMin < 2) xMax = Math.min(clampUnlockX(xMin + 2), getMapBounds().xMax);
+      return {
+        xMin,
+        xMax,
+        yMin: Number.isFinite(o?.yMin) ? o.yMin : def.yMin,
+        yMax: Number.isFinite(o?.yMax) ? o.yMax : def.yMax,
+      };
+    }
+
+    function persistUnlockBounds() {
+      const u = getUnlockBounds();
+      state.unlockBounds = { xMin: u.xMin, xMax: u.xMax, yMin: u.yMin, yMax: u.yMax };
+      localStorage.setItem(LS_UNLOCK, JSON.stringify(state.unlockBounds));
+    }
+
+    function setUnlockEdges(xMin, xMax, options = {}) {
+      const def = getDefaultUnlockBounds();
+      let left = clampUnlockX(xMin);
+      let right = clampUnlockX(xMax);
+      if (left > right) {
+        if (options.dragSide === "left") right = left + 2;
+        else if (options.dragSide === "right") left = right - 2;
+        else { const t = left; left = right; right = t; }
+      }
+      if (right - left < 2) right = Math.min(left + 2, getMapBounds().xMax);
+      state.unlockBounds = {
+        xMin: left,
+        xMax: right,
+        yMin: def.yMin,
+        yMax: def.yMax,
+      };
+      if (options.persist !== false) persistUnlockBounds();
+      renderUnlockControls();
+      if (options.rerender !== false) {
+        state.hoverPreview = null;
+        if (state.selected && isRecommendMode()) {
+          state.recommendations = getRecommendations(state.selected);
+        }
+        renderAll();
+      }
+    }
+
+    function resetUnlockBounds() {
+      state.unlockBounds = null;
+      localStorage.removeItem(LS_UNLOCK);
+      renderUnlockControls();
+      state.hoverPreview = null;
+      if (state.selected && isRecommendMode()) {
+        state.recommendations = getRecommendations(state.selected);
+      }
+      renderAll();
+    }
+
+    function renderUnlockControls() {
+      const ub = getUnlockBounds();
+      const def = getDefaultUnlockBounds();
+      const mb = getMapBounds();
+      const xminN = document.getElementById("unlock-xmin-num");
+      const xmaxN = document.getElementById("unlock-xmax-num");
+      const xminR = document.getElementById("unlock-xmin-range");
+      const xmaxR = document.getElementById("unlock-xmax-range");
+      const btnAdj = document.getElementById("btn-adjust-unlock");
+      if (!xminN) return;
+      [xminN, xmaxN].forEach((el) => {
+        el.min = String(mb.xMin);
+        el.max = String(mb.xMax);
+      });
+      [xminR, xmaxR].forEach((el) => {
+        el.min = String(mb.xMin);
+        el.max = String(mb.xMax);
+      });
+      xminN.value = String(ub.xMin);
+      xmaxN.value = String(ub.xMax);
+      xminR.value = String(ub.xMin);
+      xmaxR.value = String(ub.xMax);
+      xminR.max = String(ub.xMax - 1);
+      xmaxR.min = String(ub.xMin + 1);
+      if (btnAdj) btnAdj.classList.toggle("on", state.adjustUnlock);
+      document.body.classList.toggle("adjust-unlock-mode", state.adjustUnlock);
+      const hint = document.getElementById("unlock-range-label");
+      if (hint) {
+        const custom = state.unlockBounds ? " · 사용자 조정" : "";
+        hint.textContent = `해금 x${ub.xMin}–${ub.xMax}${custom} (기본 ${def.xMin}–${def.xMax})`;
+      }
+    }
+
+    function startBoundaryDrag(side, e) {
+      if (!state.adjustUnlock) return;
+      e.preventDefault();
+      state.boundaryDrag = side;
+      state.hoverPreview = null;
+      if (e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId);
+    }
+
+    function updateBoundaryDrag(clientX, clientY) {
+      if (!state.boundaryDrag) return;
+      const el = document.elementFromPoint(clientX, clientY);
+      const cell = el?.closest?.("[data-wx]");
+      if (!cell?.dataset?.wx) return;
+      const wx = clampUnlockX(+cell.dataset.wx);
+      const ub = getUnlockBounds();
+      const def = getDefaultUnlockBounds();
+      let xMin = ub.xMin;
+      let xMax = ub.xMax;
+      if (state.boundaryDrag === "left") xMin = Math.min(wx, xMax - 2);
+      else xMax = Math.max(wx, xMin + 2);
+      state.unlockBounds = { xMin, xMax, yMin: def.yMin, yMax: def.yMax };
+      renderUnlockControls();
+      renderMap();
+    }
+
+    function endBoundaryDrag(e) {
+      if (!state.boundaryDrag) return;
+      try {
+        if (e?.target?.releasePointerCapture && e.pointerId != null) {
+          e.target.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) { /* ignore */ }
+      state.boundaryDrag = null;
+      persistUnlockBounds();
+      state.hoverPreview = null;
+      if (state.selected && isRecommendMode()) {
+        state.recommendations = getRecommendations(state.selected);
+      }
+      renderAll();
+    }
+
+    function isOutsideUnlock(x, y) {
+      const u = getUnlockBounds();
+      return x < u.xMin || x > u.xMax || y < u.yMin || y > u.yMax;
+    }
+
+    function cellState(x, y) {
+      return cellMap[`${x},${y}`] || "empty";
+    }
+
+    function isInPadZone(x, y) {
+      return isOutsideUnlock(x, y ?? D.yMin);
+    }
+
+    function isSaveRiver(x, y) {
+      if (state.zeroMode) return false;
+      return cellState(x, y) === "river";
+    }
+
+    function isUserRiver(x, y) {
+      return state.userPlacements.some((p) => p.key === "river" && p.x === x && p.y === y);
+    }
+
+    function isRiverAt(x, y) {
+      return isSaveRiver(x, y) || isUserRiver(x, y);
+    }
+
+    function getSaveRiverTiles() {
+      if (D.rivers?.length) return D.rivers;
+      const out = [];
+      for (let y = D.yMin; y <= D.yMax; y++) {
+        for (let x = D.xMin; x <= D.xMax; x++) {
+          if (cellMap[`${x},${y}`] === "river") out.push({ x, y });
+        }
+      }
+      return out;
+    }
+
+    function getRiverTiles() {
+      const save = getSaveRiverTiles();
+      const user = state.userPlacements
+        .filter((p) => p.key === "river")
+        .map((p) => ({ x: p.x, y: p.y }));
+      return [...save, ...user];
+    }
+
+    function getCatalog() {
+      const base = state.zeroMode ? [RUSTY_DEF, ...CATALOG] : CATALOG;
+      const tools = isFreePlaceMode() ? [ERASE_DEF] : [];
+      return [...tools, ...base, RIVER_DEF];
+    }
+
+    function findUserPlacementAt(x, y) {
+      for (let i = state.userPlacements.length - 1; i >= 0; i--) {
+        const p = state.userPlacements[i];
+        if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) return i;
+      }
+      return -1;
+    }
+
+    function removeUserPlacementAt(x, y) {
+      const idx = findUserPlacementAt(x, y);
+      if (idx < 0) return false;
+      state.userPlacements.splice(idx, 1);
+      saveUser();
+      return true;
+    }
+
+    function getUserRusty() {
+      return state.userPlacements.find((p) => p.key === "rusty");
+    }
+
+    /** 제로: 시뮬에 둔 집. 세이브 모드: 세이브 집. 추천용 유령 집: (65,1). */
+    function getHouseBounds() {
+      const u = getUserRusty();
+      if (u) return { x: u.x, y: u.y, w: u.w, h: u.h, L: u.x, R: u.x + u.w - 1, T: u.y, B: u.y + u.h - 1 };
+      if (!state.zeroMode && saveRusty) {
+        return {
+          x: saveRusty.x, y: saveRusty.y, w: saveRusty.w, h: saveRusty.h,
+          L: saveRusty.x, R: saveRusty.x + saveRusty.w - 1,
+          T: saveRusty.y, B: saveRusty.y + saveRusty.h - 1,
+        };
+      }
+      if (state.zeroMode) return null;
+      return {
+        x: 65, y: 0, w: 6, h: 8, L: 65, R: 70, T: 0, B: 7,
+      };
+    }
+
+    function getGhostHouse() {
+      return { x: 65, y: 0, w: 6, h: 8, L: 65, R: 70, T: 0, B: 7 };
+    }
+
+    function houseForRules() {
+      return getHouseBounds() || (state.zeroMode ? null : getGhostHouse());
+    }
+
+    function isRiver(x, y) {
+      return isRiverAt(x, y);
+    }
+
+    function isBuildable(x, y) {
+      if (isRiverAt(x, y)) return false;
+      const st = cellState(x, y);
+      if (state.zeroMode) return st !== "building" && st !== "house_tile";
+      if (isInPadZone(x)) return st === "empty";
+      return st === "empty";
+    }
+
+    function canPlaceRiverAt(blocked, x, y) {
+      if (isFreePlaceMode()) return canPlaceFree(blocked, x, y, 1, 1);
+      const { xMin, xMax, yMin, yMax } = getUnlockBounds();
+      if (x < xMin || x > xMax || y < yMin || y > yMax) return false;
+      if (blocked.has(`${x},${y}`)) return false;
+      if (isRiverAt(x, y)) return false;
+      const st = cellState(x, y);
+      if (st === "building" || st === "house_tile") return false;
+      if (!state.zeroMode && !isInPadZone(x) && st !== "empty") return false;
+      return true;
+    }
+
+    function placeRiverAt(x, y) {
+      if (!canPlaceRiverAt(buildBlocked(), x, y)) return;
+      state.userPlacements.push({
+        key: "river", label: "강", w: 1, h: 1, x, y, source: "user", terrain: true,
+      });
+      state.hoverPreview = null;
+      saveUser();
+      renderAll();
+    }
+
+    function existingKeys() {
+      const s = new Set();
+      if (!state.zeroMode) D.fixed.forEach((p) => s.add(p.key));
+      state.userPlacements.forEach((p) => s.add(p.key));
+      return s;
+    }
+
+    function buildBlocked(excludeUserIdx = -1) {
+      const blocked = new Map();
+      const stamp = (p, src) => {
+        for (let dy = 0; dy < p.h; dy++) {
+          for (let dx = 0; dx < p.w; dx++) {
+            blocked.set(`${p.x + dx},${p.y + dy}`, { key: p.key, src, anchor: p });
+          }
+        }
+      };
+      if (!state.zeroMode) D.fixed.forEach((p) => stamp(p, "fixed"));
+      state.userPlacements.forEach((p, i) => {
+        if (i === excludeUserIdx) return;
+        stamp(p, "user");
+      });
+      return blocked;
+    }
+
+    function validatePlacement(x, y, w, h, blocked) {
+      const { xMin, xMax, yMin, yMax } = getUnlockBounds();
+      let outOfBounds = false;
+      let overlap = false;
+      for (let dy = 0; dy < h; dy++) {
+        for (let dx = 0; dx < w; dx++) {
+          const px = x + dx, py = y + dy;
+          if (px < xMin || px > xMax || py < yMin || py > yMax) {
+            outOfBounds = true;
+            continue;
+          }
+          if (blocked.has(`${px},${py}`)) overlap = true;
+        }
+      }
+      return { valid: !outOfBounds && !overlap, outOfBounds, overlap };
+    }
+
+    function canPlaceFree(blocked, x, y, w, h) {
+      return validatePlacement(x, y, w, h, blocked).valid;
+    }
+
+    function moveUserPlacement(idx, newX, newY) {
+      const p = state.userPlacements[idx];
+      if (!p) return false;
+      const blocked = buildBlocked(idx);
+      const ok = isFreePlaceMode()
+        ? canPlaceFree(blocked, newX, newY, p.w, p.h)
+        : canPlaceAt(blocked, newX, newY, p.w, p.h);
+      if (!ok) return false;
+      p.x = newX;
+      p.y = newY;
+      saveUser();
+      return true;
+    }
+
+    function getAnchorFromPointerCell(wx, wy, p, grabDx, grabDy) {
+      return { x: wx - grabDx, y: wy - grabDy };
+    }
+
+    function startDrag(e, userIdx, wx, wy) {
+      if (!isFreePlaceMode()) return;
+      const p = state.userPlacements[userIdx];
+      if (!p) return;
+      e.preventDefault();
+      const grabDx = wx - p.x;
+      const grabDy = wy - p.y;
+      state.hoverPreview = null;
+      state.drag = {
+        idx: userIdx,
+        grabDx,
+        grabDy,
+        moved: false,
+        startX: e.clientX,
+        startY: e.clientY,
+      };
+      state.dragPreview = { x: p.x, y: p.y, valid: true };
+      if (e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId);
+      renderMap();
+    }
+
+    function updateDragPreview(clientX, clientY) {
+      if (!state.drag) return;
+      const el = document.elementFromPoint(clientX, clientY);
+      const cell = el?.closest?.("[data-wx]") || (el?.dataset?.wx ? el : null);
+      if (!cell?.dataset?.wx) return;
+      const wx = +cell.dataset.wx;
+      const wy = +cell.dataset.wy;
+      const p = state.userPlacements[state.drag.idx];
+      const anchor = getAnchorFromPointerCell(wx, wy, p, state.drag.grabDx, state.drag.grabDy);
+      const blocked = buildBlocked(state.drag.idx);
+      const valid = canPlaceFree(blocked, anchor.x, anchor.y, p.w, p.h);
+      const prev = state.dragPreview;
+      if (prev && prev.x === anchor.x && prev.y === anchor.y && prev.valid === valid) return;
+      state.drag.moved = state.drag.moved || Math.hypot(clientX - state.drag.startX, clientY - state.drag.startY) > 4;
+      state.dragPreview = { x: anchor.x, y: anchor.y, valid };
+      renderMap();
+    }
+
+    function endDrag(e) {
+      if (!state.drag) return;
+      try {
+        if (e?.target?.releasePointerCapture && e.pointerId != null) {
+          e.target.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) { /* ignore */ }
+      if (state.drag.moved && state.dragPreview?.valid) {
+        moveUserPlacement(state.drag.idx, state.dragPreview.x, state.dragPreview.y);
+      }
+      state.drag = null;
+      state.dragPreview = null;
+      renderAll();
+    }
+
+    function canPlaceAt(blocked, x, y, w, h) {
+      const { xMin, xMax, yMin, yMax } = getUnlockBounds();
+      for (let dy = 0; dy < h; dy++) {
+        for (let dx = 0; dx < w; dx++) {
+          const px = x + dx, py = y + dy;
+          if (px < xMin || px > xMax || py < yMin || py > yMax) return false;
+          if (blocked.has(`${px},${py}`)) return false;
+          if (!isBuildable(px, py)) return false;
+        }
+      }
+      return true;
+    }
+
+    function overlapsHouse(x, y, w, h) {
+      const hse = houseForRules() || (state.zeroMode ? getGhostHouse() : null);
+      if (!hse) return false;
+      for (let dy = 0; dy < h; dy++) {
+        for (let dx = 0; dx < w; dx++) {
+          const px = x + dx, py = y + dy;
+          if (px >= hse.L && px <= hse.R && py >= hse.T && py <= hse.B) return true;
+        }
+      }
+      return false;
+    }
+
+    const BIOME = window.PLACEMENT_RULES.detectBiome(D);
+
+    function getHouseForRules() {
+      return houseForRules() || getGhostHouse();
+    }
+
+    function getRecommendations(building) {
+      const blocked = buildBlocked();
+      return window.PLACEMENT_RULES.rankCandidates(
+        building,
+        blocked,
+        getHouseForRules(),
+        BIOME,
+        (bl, x, y, w, h) => canPlaceAt(bl, x, y, w, h),
+        getUnlockBounds().xMin,
+        getUnlockBounds().xMax,
+        D.yMin,
+        D.yMax
+      );
+    }
+
+    function buildBaseGrid() {
+      const { xMin, xMax, yMin, yMax } = getMapBounds();
+      const { fixed } = D;
+      const gw = xMax - xMin + 1, gh = yMax - yMin + 1;
+      const grid = Array.from({ length: gh }, () =>
+        Array.from({ length: gw }, () => ({ key: "empty", tip: "", anchor: false, visual: false, rank: 0, rec: false }))
+      );
+
+      function stampUser(p, tag, userIdx) {
+        const moving = tag.includes("이동");
+        const tip = `${p.label} ${p.w}×${p.h} @(${p.x},${p.y}) [${tag}]${isFreePlaceMode() && !moving ? " · 드래그로 이동" : ""}`;
+        for (let dy = 0; dy < p.h; dy++) {
+          for (let dx = 0; dx < p.w; dx++) {
+            const x = p.x + dx, y = p.y + dy;
+            const gx = x - xMin, gy = y - yMin;
+            if (!grid[gy]?.[gx]) continue;
+            grid[gy][gx] = {
+              key: p.key, tip, anchor: dx === 0 && dy === 0,
+              visual: false, rank: 0, rec: false,
+              userIdx, userSim: true,
+            };
+          }
+        }
+      }
+
+      if (!state.zeroMode) {
+        const order = [...fixed].sort((a, b) => {
+          const rank = { rusty: 0, converter: 1, well: 1, farm4: 2, water: 3 };
+          return (rank[a.key] ?? 9) - (rank[b.key] ?? 9);
+        });
+        const farm = fixed.find((p) => p.key === "farm4");
+        const rustyFix = fixed.find((p) => p.key === "rusty");
+        order.forEach((p) => {
+          const tag = p.source === "save" ? "세이브" : p.source === "visual" ? "고정" : "고정";
+          for (let dy = 0; dy < p.h; dy++) {
+            for (let dx = 0; dx < p.w; dx++) {
+              const x = p.x + dx, y = p.y + dy;
+              const gx = x - xMin, gy = y - yMin;
+              if (!grid[gy]?.[gx]) continue;
+              let key = p.key;
+              if (farm && rustyFix && p.key === "farm4") {
+                const inF = x >= farm.x && x < farm.x + farm.w && y >= farm.y && y < farm.y + farm.h;
+                const inR = x >= rustyFix.x && x < rustyFix.x + rustyFix.w && y >= rustyFix.y && y < rustyFix.y + rustyFix.h;
+                if (inF && inR) key = "overlap";
+              }
+              grid[gy][gx] = {
+                key, tip: `${p.label} @(${p.x},${p.y}) [${tag}]`,
+                anchor: dx === 0 && dy === 0, visual: p.source === "visual", rank: 0, rec: false,
+              };
+            }
+          }
+        });
+        if (rustyFix) {
+          for (let dy = 0; dy < rustyFix.h; dy++) {
+            for (let dx = 0; dx < rustyFix.w; dx++) {
+              const x = rustyFix.x + dx, y = rustyFix.y + dy;
+              const gx = x - xMin, gy = y - yMin;
+              const g = grid[gy][gx];
+              if (g.key === "empty") {
+                const st = cellMap[`${x},${y}`];
+                grid[gy][gx] = {
+                  key: st === "house_tile" ? "rusty_in" : "path",
+                  tip: `집 영역 (${x},${y})`, anchor: false, visual: false, rank: 0, rec: false,
+                };
+              }
+            }
+          }
+        }
+      }
+
+      state.userPlacements.forEach((p, i) => {
+        if (state.drag?.idx === i && state.dragPreview) {
+          stampUser({ ...p, x: state.dragPreview.x, y: state.dragPreview.y }, "시뮬·이동중", i);
+        } else {
+          stampUser(p, "시뮬", i);
+        }
+      });
+
+      if (state.dragPreview) {
+        const dp = state.dragPreview;
+        const p = state.userPlacements[state.drag.idx];
+        if (p) {
+          for (let dy = 0; dy < p.h; dy++) {
+            for (let dx = 0; dx < p.w; dx++) {
+              const x = dp.x + dx, y = dp.y + dy;
+              const gx = x - xMin, gy = y - yMin;
+              const g = grid[gy]?.[gx];
+              if (!g) continue;
+              g.dragGhost = dp.valid ? "ok" : "bad";
+            }
+          }
+        }
+      }
+
+      for (let gy = 0; gy < gh; gy++) {
+        for (let gx = 0; gx < gw; gx++) {
+          const g = grid[gy][gx];
+          if (g.key !== "empty") continue;
+          const x = gx + xMin, y = gy + yMin;
+          if (isRiver(x, y)) {
+            grid[gy][gx] = { key: "river", tip: `강 (${x},${y})`, anchor: false, visual: false, rank: 0, rec: false };
+          } else {
+            const locked = isOutsideUnlock(x, y);
+            grid[gy][gx] = {
+              key: "empty",
+              tip: locked ? `미개방 (${x},${y})` : `빈 칸 (${x},${y})`,
+              anchor: false, visual: false, rank: 0, rec: false, padZone: locked,
+            };
+          }
+        }
+      }
+
+      return { grid, gw, gh, xMin, yMin };
+    }
+
+    function findRecAt(x, y) {
+      return state.recommendations.find(
+        (r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h
+      );
+    }
+
+    let mapRenderPending = false;
+
+    function scheduleMapRender() {
+      if (mapRenderPending) return;
+      mapRenderPending = true;
+      requestAnimationFrame(() => {
+        mapRenderPending = false;
+        renderMap();
+      });
+    }
+
+    function clearHoverPreview() {
+      if (!state.hoverPreview) return;
+      state.hoverPreview = null;
+      scheduleMapRender();
+    }
+
+    function setHoverFromCell(wx, wy) {
+      if (!isFreePlaceMode() || !state.selected || state.selected.erase || state.drag) return;
+      if (isOutsideUnlock(wx, wy)) return;
+      const b = state.selected;
+      const w = b.terrain || b.key === "river" ? 1 : (b.w || 1);
+      const h = b.terrain || b.key === "river" ? 1 : (b.h || 1);
+      const blocked = buildBlocked();
+      const v = validatePlacement(wx, wy, w, h, blocked);
+      const prev = state.hoverPreview;
+      if (prev && prev.x === wx && prev.y === wy && prev.valid === v.valid) return;
+      state.hoverPreview = { x: wx, y: wy, w, h, valid: v.valid, key: b.key };
+      scheduleMapRender();
+    }
+
+    function applyHoverPreview(grid, xMin, yMin) {
+      const hp = state.hoverPreview;
+      if (!hp) return;
+      for (let dy = 0; dy < hp.h; dy++) {
+        for (let dx = 0; dx < hp.w; dx++) {
+          const x = hp.x + dx, y = hp.y + dy;
+          const gx = x - xMin, gy = y - yMin;
+          const g = grid[gy]?.[gx];
+          if (!g) continue;
+          g.placePreview = hp.valid ? "ok" : "bad";
+        }
+      }
+    }
+
+    function applyFreeValidCells(grid, xMin, yMin, building) {
+      if (!building) return;
+      const blocked = buildBlocked();
+      if (building.key === "river") {
+        for (let gy = 0; gy < grid.length; gy++) {
+          for (let gx = 0; gx < grid[gy].length; gx++) {
+            const g = grid[gy][gx];
+            if (g.key !== "empty") continue;
+            const x = gx + xMin, y = gy + yMin;
+            if (canPlaceRiverAt(blocked, x, y)) {
+              g.riverValid = true;
+              g.tip = `강 배치 (${x},${y}) — 클릭`;
+            }
+          }
+        }
+        return;
+      }
+      if (building.terrain) return;
+      for (let gy = 0; gy < grid.length; gy++) {
+        for (let gx = 0; gx < grid[gy].length; gx++) {
+          const g = grid[gy][gx];
+          if (g.key !== "empty") continue;
+          const x = gx + xMin, y = gy + yMin;
+          if (canPlaceAt(blocked, x, y, building.w, building.h)) {
+            g.freeValid = true;
+            g.tip = `배치 가능 앵커 (${x},${y}) — 클릭`;
+          }
+        }
+      }
+    }
+
+    function applyRecommendations(grid, xMin, yMin) {
+      for (const r of state.recommendations) {
+        for (let dy = 0; dy < r.h; dy++) {
+          for (let dx = 0; dx < r.w; dx++) {
+            const gx = r.x + dx - xMin, gy = r.y + dy - yMin;
+            const g = grid[gy]?.[gx];
+            if (!g || g.key !== "empty") continue;
+            g.rec = true;
+            g.rank = r.rank;
+            g.key = "rec";
+            g.recKey = r.key;
+            g.recAnchor = dx === 0 && dy === 0;
+            g.tip = `#${r.rank} ${r.label} @(${r.x},${r.y}) — ${r.reasons.join(", ")}`;
+          }
+        }
+      }
+    }
+
+    function renderMap() {
+      const base = buildBaseGrid();
+      let { grid, gw, gh, xMin, yMin } = base;
+      if (state.fullLayoutPreview?.length) applyFullLayoutPreview(grid, xMin, yMin);
+      if (state.selected?.terrain && !isFreePlaceMode()) { /* 강 위치만 표시 */ }
+      else if (state.selected && isRecommendMode()) applyRecommendations(grid, xMin, yMin);
+      else if (state.selected && isFreePlaceMode() && !state.selected.erase) {
+        applyHoverPreview(grid, xMin, yMin);
+      }
+
+      const mapBox = document.getElementById("map-box");
+      if (mapBox) {
+        mapBox.classList.toggle(
+          "place-active",
+          !!(isFreePlaceMode() && state.selected && !state.selected.erase && !state.drag)
+        );
+      }
+
+      const root = document.getElementById("map-root");
+      root.innerHTML = "";
+      const map = document.createElement("div");
+      map.className = "map";
+      map.style.gridTemplateColumns = `${CORNER_COL} repeat(${gw}, ${TILE})`;
+      map.style.gridTemplateRows = `${CORNER_ROW} repeat(${gh}, ${TILE})`;
+
+      const c0 = document.createElement("div");
+      c0.className = "corner";
+      c0.style.width = CORNER_COL;
+      c0.style.height = CORNER_ROW;
+      map.appendChild(c0);
+
+      for (let gx = 0; gx < gw; gx++) {
+        const h = document.createElement("div");
+        h.className = "corner";
+        h.style.width = TILE;
+        h.style.height = CORNER_ROW;
+        h.textContent = gx + xMin;
+        map.appendChild(h);
+      }
+
+      for (let gy = 0; gy < gh; gy++) {
+        const yl = document.createElement("div");
+        yl.className = "corner";
+        yl.style.width = CORNER_COL;
+        yl.style.height = TILE;
+        yl.textContent = "y" + (gy + yMin);
+        map.appendChild(yl);
+
+        for (let gx = 0; gx < gw; gx++) {
+          const g = grid[gy][gx];
+          const isRecCell = g.rec && g.rank;
+          const isRecAnchor = isRecCell && g.recAnchor;
+          const isUserSim = g.userSim === true;
+          let typeKey = g.recKey && isRecCell ? g.recKey : g.key;
+          const t = TYPES[typeKey] || TYPES.empty;
+
+          const d = document.createElement("div");
+          d.className = "cell " + g.key;
+          if (g.visual) d.classList.add("visual");
+          if (isRecCell) {
+            d.classList.add("rec");
+            if (g.rank === 1) d.classList.add("rec-best");
+          }
+          if (isUserSim) {
+            d.classList.add("user-sim");
+            if (g.anchor) d.classList.add("user-placed");
+            if (state.drag?.idx === g.userIdx) d.classList.add("dragging");
+          }
+          if (g.dragGhost === "ok") d.classList.add("drag-ghost-ok");
+          if (g.dragGhost === "bad") d.classList.add("drag-ghost-bad");
+          if (g.placePreview === "ok") d.classList.add("preview-ok");
+          if (g.placePreview === "bad") d.classList.add("preview-bad");
+          if (g.layoutPreview) {
+            d.classList.add("layout-preview");
+            const pk = g.layoutPreviewKey;
+            d.style.background = TYPES[pk]?.c || "var(--rec)";
+            d.style.opacity = g.layoutPreviewAnchor ? "0.52" : "0.38";
+          }
+          const wx = gx + xMin, wy = gy + yMin;
+          d.dataset.wx = String(wx);
+          d.dataset.wy = String(wy);
+          d.style.width = TILE;
+          d.style.height = TILE;
+          d.style.touchAction = isUserSim && isFreePlaceMode() ? "none" : "";
+
+          if (!g.layoutPreview) {
+            if (g.key === "rec" && isRecCell) {
+              d.style.background = TYPES[g.recKey]?.c || "var(--rec)";
+              d.style.opacity = isRecAnchor ? "0.9" : "0.55";
+            } else {
+              d.style.background = t.c;
+            }
+          }
+
+          if (g.layoutPreview && g.layoutPreviewAnchor && g.layoutPreviewLabel) {
+            d.textContent = "";
+            const lbl = document.createElement("span");
+            lbl.className = "layout-label";
+            lbl.textContent = g.layoutPreviewLabel;
+            d.appendChild(lbl);
+          } else {
+            d.textContent = (g.anchor || isRecAnchor) ? (TYPES[isRecCell ? g.recKey : g.key]?.s || t.s) : (g.key === "river" || g.key === "path" ? t.s : "");
+          }
+          if (g.anchor) d.classList.add("anchor");
+          if (g.tip) d.setAttribute("data-tip", g.tip);
+
+          if (isRecAnchor) {
+            const badge = document.createElement("span");
+            badge.className = "rank";
+            badge.textContent = g.rank;
+            d.appendChild(badge);
+          }
+
+          const ub = getUnlockBounds();
+          const onLeftEdge = wx === ub.xMin;
+          const onRightEdge = wx === ub.xMax;
+          if (onLeftEdge) d.classList.add("unlock-edge-l");
+          if (onRightEdge) d.classList.add("unlock-edge-r");
+          if (isOutsideUnlock(wx, wy)) d.classList.add("locked-zone");
+
+          if (state.adjustUnlock && (onLeftEdge || onRightEdge)) {
+            d.addEventListener("pointerdown", (e) => {
+              startBoundaryDrag(onLeftEdge ? "left" : "right", e);
+            });
+          }
+
+          const isErase = state.selected?.erase && isFreePlaceMode();
+          const canFreePlace =
+            isFreePlaceMode() && state.selected && !state.selected.erase && !state.adjustUnlock
+            && !isOutsideUnlock(wx, wy);
+          const clickable =
+            (isErase && isUserSim)
+            || canFreePlace
+            || (g.key === "empty" && (isRecCell || g.freeValid || g.riverValid) && !isOutsideUnlock(wx, wy));
+          if (clickable) {
+            d.addEventListener("click", () => onCellClick(wx, wy));
+          }
+          if (canFreePlace) {
+            d.addEventListener("mouseenter", () => setHoverFromCell(wx, wy));
+          }
+          if (isUserSim && isFreePlaceMode() && g.userIdx != null && !isErase) {
+            d.addEventListener("pointerdown", (e) => startDrag(e, g.userIdx, wx, wy));
+          }
+
+          if (g.padZone && g.key === "empty") d.classList.add("pad-zone");
+          if (g.freeValid && isFreePlaceMode()) d.classList.add("free-valid");
+          if (g.riverValid && isFreePlaceMode()) d.classList.add("river-valid");
+          if (state.selected?.key === "river" && g.key === "river" && !isFreePlaceMode()) {
+            d.classList.add("river-pick");
+          }
+          const ha = state.highlightAnchor;
+          if (ha && ha.riverZone) {
+            const z = ha.riverZone;
+            if (wx >= z.xMin && wx <= z.xMax && wy >= z.yMin && wy <= z.yMax) {
+              d.classList.add("rec-best");
+            }
+          } else if (ha && ha.x === wx && ha.y === wy) {
+            d.classList.add("rec-best");
+          }
+
+          if (g.key === "river" || isRecCell) {
+            d.style.cursor = state.selected ? "pointer" : d.style.cursor;
+          }
+
+          map.appendChild(d);
+        }
+      }
+      root.appendChild(map);
+    }
+
+    function onCellClick(x, y) {
+      if (!state.selected) return;
+      if (state.selected.erase && isFreePlaceMode()) {
+        if (removeUserPlacementAt(x, y)) renderAll();
+        return;
+      }
+      if (state.selected.terrain) {
+        if (isFreePlaceMode()) {
+          placeRiverAt(x, y);
+          return;
+        }
+        if (isRiverAt(x, y)) {
+          state.highlightAnchor = { x, y };
+          renderMap();
+        }
+        return;
+      }
+      const b = state.selected;
+      const blocked = buildBlocked();
+
+      if (isFreePlaceMode()) {
+        const w = b.key === "river" ? 1 : b.w;
+        const h = b.key === "river" ? 1 : b.h;
+        if (canPlaceFree(blocked, x, y, w, h)) {
+          placeBuilding({ ...b, x, y, label: b.label, w, h, key: b.key });
+        }
+        return;
+      }
+
+      const rec = findRecAt(x, y);
+      if (rec) {
+        placeBuilding(rec);
+        return;
+      }
+      if (canPlaceAt(blocked, x, y, b.w, b.h)) {
+        const r = window.PLACEMENT_RULES.scorePlacement(
+          b.key, x, y, b.w, b.h, blocked, getHouseForRules(), BIOME
+        );
+        if (r.score > -9999) {
+          placeBuilding({ ...b, x, y, score: r.score, reasons: r.reasons, label: b.label, rule: r.rule, w: b.w, h: b.h, key: b.key });
+        }
+      }
+    }
+
+    function placeBuilding(p) {
+      if (isRecommendMode() && p.key !== "rusty" && state.zeroMode && !getUserRusty()) {
+        if (!confirm("러스티 집을 아직 두지 않았습니다. 그래도 배치할까요?")) return;
+      }
+      const single = ["rusty", "harvest", "haiku", "converter", "well"];
+      const exists = p.key !== "river" && state.userPlacements.some((u) => u.key === p.key && single.includes(p.key));
+      if (exists && single.includes(p.key)) {
+        if (!confirm(`${p.label}은(는) 이미 있습니다. 추가할까요?`)) return;
+      }
+      state.userPlacements.push({
+        key: p.key, label: p.label, w: p.w, h: p.h, x: p.x, y: p.y, source: "user",
+      });
+      state.hoverPreview = null;
+      saveUser();
+      if (isFreePlaceMode() && state.selected) {
+        renderAll();
+        return;
+      }
+      selectBuilding(state.selected, false);
+      renderAll();
+    }
+
+    function saveUser() {
+      localStorage.setItem(LS_KEY, JSON.stringify(state.userPlacements));
+    }
+
+    function getSavedLayouts() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_SAVES) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function persistSavedLayouts(list) {
+      localStorage.setItem(LS_SAVES, JSON.stringify(list.slice(0, 24)));
+    }
+
+    function defaultSaveName() {
+      return `배치 ${new Date().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function serializeLayoutPayload(name) {
+      const ub = getUnlockBounds();
+      return {
+        version: "rustys-user-layout-v1",
+        name: name || defaultSaveName(),
+        savedAt: new Date().toISOString(),
+        farmId: D.farmId || "h1",
+        zeroMode: state.zeroMode,
+        unlock: { xMin: ub.xMin, xMax: ub.xMax, yMin: ub.yMin, yMax: ub.yMax },
+        placements: JSON.parse(JSON.stringify(state.userPlacements)),
+      };
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function normalizeImportedPlacements(raw) {
+      if (!Array.isArray(raw)) return null;
+      const out = [];
+      for (const p of raw) {
+        if (!p || typeof p.key !== "string") continue;
+        const w = +p.w || 1;
+        const h = +p.h || 1;
+        const x = +p.x;
+        const y = +p.y;
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        out.push({
+          key: p.key,
+          label: p.label || p.key,
+          w,
+          h,
+          x,
+          y,
+          source: "user",
+          terrain: p.terrain || p.key === "river",
+        });
+      }
+      return out.length ? out : null;
+    }
+
+    function applyImportedLayout(data, merge) {
+      const placements = normalizeImportedPlacements(data.placements);
+      if (!placements) {
+        alert("배치 데이터(placements)를 읽을 수 없습니다.");
+        return false;
+      }
+      if (typeof data.zeroMode === "boolean") {
+        state.zeroMode = data.zeroMode;
+        localStorage.setItem(LS_ZERO, state.zeroMode ? "true" : "false");
+      }
+      if (data.unlock && Number.isFinite(data.unlock.xMin) && Number.isFinite(data.unlock.xMax)) {
+        state.unlockBounds = {
+          xMin: data.unlock.xMin,
+          xMax: data.unlock.xMax,
+          yMin: data.unlock.yMin ?? D.yMin,
+          yMax: data.unlock.yMax ?? D.yMax,
+        };
+        persistUnlockBounds();
+      }
+      state.fullLayoutPreview = null;
+      state.fullLayoutWarnings = [];
+      state.hoverPreview = null;
+      if (merge) {
+        state.userPlacements = [...state.userPlacements, ...placements];
+      } else {
+        state.userPlacements = placements;
+      }
+      saveUser();
+      updateModeUI();
+      renderAll();
+      return true;
+    }
+
+    function saveCurrentLayout(name) {
+      const label = (name || "").trim() || defaultSaveName();
+      const saves = getSavedLayouts();
+      const existingIdx = saves.findIndex((s) => s.name === label);
+      if (existingIdx >= 0 && !confirm(`「${label}」이(가) 있습니다. 덮어쓸까요?`)) return null;
+      const ub = getUnlockBounds();
+      const entry = {
+        id: existingIdx >= 0 ? saves[existingIdx].id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: label,
+        savedAt: new Date().toISOString(),
+        zeroMode: state.zeroMode,
+        unlock: { xMin: ub.xMin, xMax: ub.xMax, yMin: ub.yMin, yMax: ub.yMax },
+        placements: JSON.parse(JSON.stringify(state.userPlacements)),
+      };
+      if (existingIdx >= 0) saves[existingIdx] = entry;
+      else saves.unshift(entry);
+      persistSavedLayouts(saves);
+      document.getElementById("save-name").value = "";
+      renderSavedLayouts();
+      return entry;
+    }
+
+    function exportCurrentLayoutFile() {
+      if (!state.userPlacements.length) {
+        alert("보낼 시뮬 배치가 없습니다.");
+        return;
+      }
+      const name = (document.getElementById("save-name").value || "").trim() || defaultSaveName();
+      const payload = serializeLayoutPayload(name);
+      const safe = name.replace(/[^\w가-힣.-]+/g, "_").slice(0, 32);
+      downloadJson(`rustys-layout-${safe}.json`, payload);
+    }
+
+    function importLayoutFromFile(file, merge) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const placements = data.placements || data.userPlacements;
+          if (state.userPlacements.length && !merge && !confirm("현재 시뮬 배치를 덮어쓸까요?")) return;
+          applyImportedLayout({ ...data, placements }, merge);
+        } catch (e) {
+          alert("JSON 파일을 읽지 못했습니다.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSavedLayout(id) {
+      const entry = getSavedLayouts().find((s) => s.id === id);
+      if (!entry) return;
+      state.userPlacements = JSON.parse(JSON.stringify(entry.placements));
+      state.zeroMode = !!entry.zeroMode;
+      localStorage.setItem(LS_ZERO, state.zeroMode ? "true" : "false");
+      state.fullLayoutPreview = null;
+      state.fullLayoutWarnings = [];
+      if (entry.unlock && Number.isFinite(entry.unlock.xMin)) {
+        state.unlockBounds = { ...entry.unlock };
+        persistUnlockBounds();
+      }
+      saveUser();
+      updateModeUI();
+      renderAll();
+    }
+
+    function deleteSavedLayout(id) {
+      persistSavedLayouts(getSavedLayouts().filter((s) => s.id !== id));
+      renderSavedLayouts();
+    }
+
+    function renderSavedLayouts() {
+      const ul = document.getElementById("saved-list");
+      if (!ul) return;
+      const saves = getSavedLayouts();
+      if (!saves.length) {
+        ul.innerHTML = "<li style='color:var(--muted)'>저장된 배치 없음</li>";
+        return;
+      }
+      ul.innerHTML = "";
+      saves.forEach((s) => {
+        const li = document.createElement("li");
+        const n = s.placements?.length || 0;
+        const when = s.savedAt
+          ? new Date(s.savedAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
+          : "";
+        const mode = s.zeroMode ? "제로" : "세이브";
+        const span = document.createElement("span");
+        span.innerHTML = `<strong>${s.name}</strong> <span class="save-meta">${n}개 · ${mode}${when ? " · " + when : ""}</span>`;
+        span.style.flex = "1";
+        span.style.minWidth = "0";
+        span.style.overflow = "hidden";
+        const load = document.createElement("button");
+        load.textContent = "불러";
+        load.title = "이 슬롯을 맵에 적용";
+        load.addEventListener("click", () => {
+          if (state.userPlacements.length && !confirm("현재 시뮬 배치를 덮어쓸까요?")) return;
+          loadSavedLayout(s.id);
+        });
+        const exp = document.createElement("button");
+        exp.textContent = "↓";
+        exp.title = "JSON 파일로 저장";
+        exp.addEventListener("click", () => {
+          downloadJson(
+            `rustys-layout-${s.name.replace(/[^\w가-힣.-]+/g, "_").slice(0, 28)}.json`,
+            {
+              version: "rustys-user-layout-v1",
+              name: s.name,
+              savedAt: s.savedAt,
+              farmId: D.farmId || "h1",
+              zeroMode: !!s.zeroMode,
+              placements: s.placements,
+            }
+          );
+        });
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.title = "슬롯 삭제";
+        del.addEventListener("click", () => {
+          if (confirm(`「${s.name}」 저장을 삭제할까요?`)) deleteSavedLayout(s.id);
+        });
+        li.appendChild(span);
+        li.appendChild(load);
+        li.appendChild(exp);
+        li.appendChild(del);
+        ul.appendChild(li);
+      });
+    }
+
+    function getSkipKeysForFullRec() {
+      const s = new Set();
+      if (!state.zeroMode) D.fixed.forEach((p) => s.add(p.key));
+      state.userPlacements.forEach((p) => {
+        if (["rusty", "harvest", "converter", "well", "haiku", "storage"].includes(p.key)) s.add(p.key);
+      });
+      return [...s];
+    }
+
+    function runFullLayoutRecommend() {
+      const blocked = buildBlocked();
+      const catalog = state.zeroMode ? [RUSTY_DEF, ...CATALOG] : CATALOG;
+      const result = window.PLACEMENT_RULES.recommendFullLayout({
+        blocked,
+        houseBounds: getHouseForRules(),
+        biome: BIOME,
+        canPlaceAt,
+        xMin: getUnlockBounds().xMin,
+        xMax: getUnlockBounds().xMax,
+        yMin: D.yMin,
+        yMax: D.yMax,
+        catalog,
+        skipKeys: getSkipKeysForFullRec(),
+      });
+      state.fullLayoutPreview = result.placements;
+      state.fullLayoutWarnings = result.warnings || [];
+      document.body.classList.toggle("full-layout-preview", state.fullLayoutPreview.length > 0);
+      const hint = result.placements.length
+        ? `일괄 추천 ${result.placements.length}개 — 반투명 표시 · 「적용」으로 시뮬에 반영`
+        : "일괄 추천 실패 — 빈 칸 부족";
+      if (state.fullLayoutWarnings.length) {
+        document.getElementById("mode-hint").textContent = hint + " · " + state.fullLayoutWarnings.join(", ");
+      } else {
+        document.getElementById("mode-hint").textContent = hint;
+      }
+      renderAll();
+    }
+
+    function clearFullLayoutPreview() {
+      state.fullLayoutPreview = null;
+      state.fullLayoutWarnings = [];
+      document.body.classList.remove("full-layout-preview");
+      renderAll();
+    }
+
+    function applyFullLayoutToUser() {
+      if (!state.fullLayoutPreview?.length) {
+        alert("먼저 「일괄 추천」을 실행하세요.");
+        return;
+      }
+      if (state.userPlacements.length && !confirm("추천안을 시뮬 배치에 추가할까요? (기존 배치 유지)")) return;
+      state.fullLayoutPreview.forEach((p) => {
+        state.userPlacements.push({
+          key: p.key,
+          label: p.label,
+          w: p.w,
+          h: p.h,
+          x: p.x,
+          y: p.y,
+          source: "user",
+          reasons: p.reasons,
+        });
+      });
+      state.fullLayoutPreview = null;
+      state.fullLayoutWarnings = [];
+      document.body.classList.remove("full-layout-preview");
+      saveUser();
+      renderAll();
+    }
+
+    function applyFullLayoutPreview(grid, xMin, yMin) {
+      for (const p of state.fullLayoutPreview || []) {
+        for (let dy = 0; dy < p.h; dy++) {
+          for (let dx = 0; dx < p.w; dx++) {
+            const x = p.x + dx, y = p.y + dy;
+            const gx = x - xMin, gy = y - yMin;
+            const g = grid[gy]?.[gx];
+            if (!g) continue;
+            g.layoutPreview = true;
+            g.layoutPreviewKey = p.key;
+            g.layoutPreviewLabel = p.label;
+            g.layoutPreviewAnchor = dx === 0 && dy === 0;
+          }
+        }
+      }
+    }
+
+    function selectBuilding(b, rerenderRec = true) {
+      state.selected = b;
+      state.highlightAnchor = null;
+      state.hoverPreview = null;
+      document.body.classList.toggle("erase-mode", !!(b?.erase && isFreePlaceMode()));
+      if (b?.erase) {
+        state.recommendations = [];
+        document.getElementById("mode-hint").textContent =
+          "「지우개」 — 시뮬로 둔 건물·강 칸을 클릭해 삭제 (목록의 삭제 버튼도 가능)";
+        document.getElementById("rec-title").textContent = "삭제";
+      } else if (b?.terrain) {
+        state.recommendations = [];
+        if (isFreePlaceMode()) {
+          const n = state.userPlacements.filter((p) => p.key === "river").length;
+          document.getElementById("mode-hint").textContent =
+            `「강」 — 맵에 호버(초록/빨강) 후 클릭 · 시뮬 ${n}칸`;
+          document.getElementById("rec-title").textContent = "강 배치";
+        } else {
+          const n = getRiverTiles().length;
+          document.getElementById("mode-hint").textContent =
+            `「강」 ${n}칸 — 건설 불가 · 맵에서 위치 확인`;
+          document.getElementById("rec-title").textContent = "강 위치";
+        }
+      } else if (b) {
+        if (isRecommendMode()) {
+          state.recommendations = getRecommendations(b);
+          const bm = window.PLACEMENT_RULES.biomeMods(BIOME);
+          let hint = `「${b.label}」 추천 ${state.recommendations.length}곳 · ${bm.label} · 번호·목록 클릭`;
+          if (state.zeroMode && b.key !== "rusty" && !getUserRusty()) {
+            hint += " (집 미배치 시 65,0 기준)";
+          }
+          document.getElementById("mode-hint").textContent = hint;
+          document.getElementById("rec-title").textContent = "추천 위치";
+        } else {
+          state.recommendations = [];
+          document.getElementById("mode-hint").textContent =
+            `「${b.label}」 — 맵 아무 칸에 호버(초록/빨강) 후 클릭 · 겹침·맵 밖은 배치 불가`;
+          document.getElementById("rec-title").textContent = "자유 배치";
+        }
+      } else {
+        state.recommendations = [];
+        document.getElementById("mode-hint").textContent = isFreePlaceMode()
+          ? "자유 배치: 건물 선택 → 빈 칸 클릭. 끝나면 「② 추천 모드」"
+          : "추천 모드: 건물 선택 → 추천 위치 확인";
+        document.getElementById("rec-title").textContent = isFreePlaceMode() ? "자유 배치" : "추천 위치";
+      }
+      if (rerenderRec) renderRecList();
+      renderCatalog();
+      renderMap();
+    }
+
+    function renderRecList() {
+      const ul = document.getElementById("rec-list");
+      ul.innerHTML = "";
+      if (state.fullLayoutPreview?.length) {
+        const li = document.createElement("li");
+        li.style.fontWeight = "600";
+        li.innerHTML = `일괄 추천 <strong>${state.fullLayoutPreview.length}</strong>개 건물`;
+        ul.appendChild(li);
+        state.fullLayoutPreview.forEach((p) => {
+          const item = document.createElement("li");
+          item.style.fontSize = "0.65rem";
+          item.innerHTML = `<span class="n" style="background:${TYPES[p.key]?.c || "#5a7a4a"}">·</span>` +
+            `${p.label} (${p.x},${p.y})`;
+          if (p.reasons?.[0]) {
+            item.title = p.reasons.join(" · ");
+          }
+          ul.appendChild(item);
+        });
+        if (state.fullLayoutWarnings?.length) {
+          const w = document.createElement("li");
+          w.style.color = "#a44";
+          w.style.fontSize = "0.62rem";
+          w.textContent = state.fullLayoutWarnings.join(" · ");
+          ul.appendChild(w);
+        }
+        return;
+      }
+      if (!state.selected) {
+        ul.innerHTML = "<li style='color:var(--muted)'>건물·강을 선택하세요.</li>";
+        if (isFreePlaceMode()) {
+          const div = document.createElement("div");
+          div.className = "rec-panel-muted";
+          div.innerHTML = "기본은 <strong>자유 배치</strong>입니다. 맵에 원하는 대로 두세요.";
+          ul.appendChild(div);
+        }
+        return;
+      }
+      if (state.selected.erase) {
+        const n = state.userPlacements.length;
+        const li = document.createElement("li");
+        li.innerHTML = `시뮬 배치 <strong>${n}</strong>개 — 맵에서 클릭하거나 아래 목록에서 삭제`;
+        ul.appendChild(li);
+        return;
+      }
+      if (isFreePlaceMode() && !state.selected.erase) {
+        const li = document.createElement("li");
+        li.style.color = "var(--muted)";
+        li.innerHTML =
+          `「${state.selected.label}」 — <strong>초록</strong>=배치 가능 · <strong>빨강</strong>=겹침/맵 밖 · 드래그로 이동`;
+        ul.appendChild(li);
+        const div = document.createElement("div");
+        div.className = "rec-panel-muted";
+        div.innerHTML = "배치 후 파이프라인 추천:";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "② 추천 모드";
+        btn.addEventListener("click", () => setPlacementMode("recommend"));
+        div.appendChild(btn);
+        ul.appendChild(div);
+        return;
+      }
+      if (state.selected.terrain) {
+        const zones = D.riverZones || [];
+        if (!zones.length) {
+          ul.innerHTML = "<li style='color:var(--muted)'>강 데이터 없음 — export 후 새로고침</li>";
+          return;
+        }
+        zones.forEach((z, i) => {
+          const li = document.createElement("li");
+          li.innerHTML = `<span class="n" style="background:#3a6a9a">~</span>` +
+            `<strong>${z.label}</strong><br>` +
+            `<span style="color:var(--muted);font-size:0.72rem">건설 불가 · 클릭 시 맵에서 강조</span>`;
+          li.addEventListener("click", () => {
+            state.highlightAnchor = { x: z.xMin, y: z.yMin, riverZone: z };
+            renderMap();
+            document.querySelectorAll(".rec-list li").forEach((el, j) => {
+              el.classList.toggle("active", j === i);
+            });
+          });
+          ul.appendChild(li);
+        });
+        return;
+      }
+      if (!state.recommendations.length) {
+        ul.innerHTML = "<li style='color:var(--muted)'>빈 칸이 없거나 규칙상 배치 불가입니다.</li>";
+        return;
+      }
+      state.recommendations.forEach((r) => {
+        const li = document.createElement("li");
+        const altTag = r.alt ? ' <span style="color:#6a5a3a;font-size:0.68rem">[대안]</span>' : "";
+        li.innerHTML = `<span class="n ${r.rank === 1 ? "best" : ""}">${r.rank}</span>` +
+          `<strong>(${r.x},${r.y})</strong> ${r.label}` +
+          `<span style="font-size:0.72rem;color:#2a6a2a;margin-left:4px">효율 ${r.efficiency ?? "—"}%</span>${altTag}` +
+          `<br><span style="color:var(--muted);font-size:0.72rem">${r.reasons.join(" · ")}</span>`;
+        li.addEventListener("click", () => {
+          state.highlightAnchor = { x: r.x, y: r.y };
+          renderRecList();
+          document.querySelectorAll(".rec-list li").forEach((el, i) => {
+            el.classList.toggle("active", state.recommendations[i] === r);
+          });
+          renderMap();
+        });
+        li.addEventListener("dblclick", () => placeBuilding(r));
+        ul.appendChild(li);
+      });
+    }
+
+    function renderCatalog() {
+      const el = document.getElementById("catalog");
+      el.innerHTML = "";
+      const have = existingKeys();
+      getCatalog().forEach((b) => {
+        const btn = document.createElement("button");
+        if (b.erase) {
+          btn.classList.add("erase");
+          btn.classList.toggle("active", state.selected?.erase === true);
+          btn.innerHTML = `<span>✕</span><span>${b.label}</span><span class="meta">삭제</span>`;
+          btn.addEventListener("click", () => {
+            selectBuilding(state.selected?.erase ? null : b);
+          });
+          el.appendChild(btn);
+          return;
+        }
+        if (b.terrain) {
+          btn.classList.add("terrain");
+          btn.classList.toggle("active", state.selected?.key === "river");
+          btn.innerHTML = `<span class="swatch" style="background:var(--river)"></span>` +
+            `<span>${b.label}</span><span class="meta">${isFreePlaceMode() ? "1×1 배치" : "위치만"}</span>`;
+          btn.title = isFreePlaceMode() ? "빈 칸 클릭해 강 배치" : "강 타일 위치 확인";
+          btn.addEventListener("click", () => {
+            selectBuilding(state.selected?.key === "river" ? null : b);
+          });
+          el.appendChild(btn);
+          return;
+        }
+        const single = ["rusty", "harvest", "converter", "well"];
+        const disabled = !isFreePlaceMode() && single.includes(b.key) && have.has(b.key);
+        btn.disabled = disabled;
+        btn.classList.toggle("active", state.selected?.key === b.key);
+        btn.innerHTML = `<span class="swatch" style="background:${TYPES[b.key]?.c || "#888"}"></span>` +
+          `<span>${b.label}</span><span class="meta">${b.w}×${b.h}</span>`;
+        if (disabled) btn.title = "이미 배치됨";
+        btn.addEventListener("click", () => {
+          if (disabled) return;
+          selectBuilding(state.selected?.key === b.key ? null : b);
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderPlacedList() {
+      const ul = document.getElementById("placed-list");
+      ul.innerHTML = "";
+      if (!state.userPlacements.length) {
+        ul.innerHTML = "<li style='color:var(--muted)'>없음</li>";
+        return;
+      }
+      state.userPlacements.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${p.label} (${p.x},${p.y})</span>`;
+        const rm = document.createElement("button");
+        rm.textContent = "삭제";
+        rm.addEventListener("click", () => {
+          state.userPlacements.splice(i, 1);
+          saveUser();
+          renderAll();
+        });
+        li.appendChild(rm);
+        ul.appendChild(li);
+      });
+    }
+
+    function renderFixedList() {
+      const ul = document.getElementById("fixed-list");
+      ul.innerHTML = "";
+      const riverItems = D.riverZones || [];
+      riverItems.forEach((z) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>강</strong> ${z.label} <span class="tag" style="background:#d0e4f4">지형</span>`;
+        ul.appendChild(li);
+      });
+      if (state.zeroMode) {
+        const userRivers = state.userPlacements.filter((p) => p.key === "river").length;
+        ul.innerHTML += `<li style='margin-top:0.35rem;color:var(--muted)'>제로 — 세이브 건물·강 숨김 · 시뮬 강 ${userRivers}칸</li>`;
+        return;
+      }
+      D.fixed.forEach((p) => {
+        const li = document.createElement("li");
+        const tag = p.source === "save" ? '<span class="tag">세이브</span>' : "";
+        li.innerHTML = `${p.label} (${p.x},${p.y}) ${tag}`;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderStats() {
+      const h = getHouseBounds();
+      const houseTxt = h ? `(${h.x},${h.y})` : state.zeroMode ? "미배치" : `(${saveRusty.x},${saveRusty.y})`;
+      const modeTxt = state.zeroMode ? "제로" : "세이브";
+      const placeTxt = isFreePlaceMode() ? "자유" : "추천";
+      const mb = getMapBounds();
+      const ub = getUnlockBounds();
+      const unlockLbl = document.getElementById("unlock-range-label");
+      if (unlockLbl) {
+        unlockLbl.textContent = `해금 x${ub.xMin}–${ub.xMax} · y${ub.yMin}–${ub.yMax}`;
+      }
+      document.getElementById("stats").innerHTML = `
+        <div><label>맵</label><strong>${modeTxt}</strong></div>
+        <div><label>배치</label><strong>${placeTxt}</strong></div>
+        <div><label>해금</label><strong>x${ub.xMin}–${ub.xMax}</strong></div>
+        <div><label>표시</label><strong>x${mb.xMin}–${mb.xMax}</strong></div>
+        <div><label>지형</label><strong>${window.PLACEMENT_RULES.biomeMods(BIOME).label}</strong></div>
+        <div><label>집</label><strong>${houseTxt}</strong></div>
+      `;
+    }
+
+    function setPlacementMode(mode) {
+      state.placementMode = mode;
+      localStorage.setItem(LS_PLACE, mode);
+      state.highlightAnchor = null;
+      state.hoverPreview = null;
+      if (mode === "recommend" && state.selected?.erase) state.selected = null;
+      if (state.selected && !state.selected.terrain && !state.selected.erase) {
+        if (mode === "recommend") state.recommendations = getRecommendations(state.selected);
+        else state.recommendations = [];
+      } else {
+        state.recommendations = [];
+      }
+      updateModeUI();
+      renderAll();
+    }
+
+    function updateModeUI() {
+      document.body.classList.toggle("zero-mode", state.zeroMode);
+      document.body.classList.toggle("free-place-mode", isFreePlaceMode());
+      if (!isFreePlaceMode() || !state.selected?.erase) {
+        document.body.classList.remove("erase-mode");
+      }
+      document.body.classList.toggle("recommend-mode", isRecommendMode());
+      document.getElementById("btn-zero-mode").classList.toggle("on", state.zeroMode);
+      document.getElementById("btn-save-mode").classList.toggle("on", !state.zeroMode);
+      document.getElementById("btn-free-place").classList.toggle("on", isFreePlaceMode());
+      document.getElementById("btn-recommend-mode").classList.toggle("rec-on", isRecommendMode());
+      document.getElementById("fixed-title").textContent =
+        state.zeroMode ? "맵 상태" : "현재 고정 (세이브)";
+      document.getElementById("sub-desc").textContent = isFreePlaceMode()
+        ? "① 자유 배치 → ② 추천 모드로 최적 위치 확인"
+        : "② 추천 모드 — ① 자유 배치로 전환 가능";
+      document.getElementById("catalog-hint").textContent = isFreePlaceMode()
+        ? "클릭 · 드래그 · 지우개 · Ctrl+S 저장"
+        : "추천 모드 — 건물 선택";
+    }
+
+    function setZeroMode(on, clearPlacements) {
+      state.zeroMode = on;
+      localStorage.setItem(LS_ZERO, on ? "true" : "false");
+      if (clearPlacements) {
+        state.userPlacements = [];
+        saveUser();
+      }
+      state.selected = null;
+      state.recommendations = [];
+      state.hoverPreview = null;
+      state.fullLayoutPreview = null;
+      state.fullLayoutWarnings = [];
+      document.body.classList.remove("full-layout-preview");
+      updateModeUI();
+      renderAll();
+    }
+
+    function startFromZero() {
+      if (state.userPlacements.length && !confirm("시뮬 배치를 모두 지우고 제로 맵으로 시작할까요?")) return;
+      setZeroMode(true, true);
+      document.getElementById("mode-hint").textContent = "제로 맵 — 먼저 「러스티 집」을 선택하세요.";
+    }
+
+    function renderLegend() {
+      const leg = document.getElementById("legend");
+      leg.innerHTML = "";
+      ["rec-best", "river", "empty", "farm4", "water", "harvest"].forEach((k) => {
+        if (k === "rec-best") {
+          leg.innerHTML += `<span><i style="border:2px dashed #b8f0a0;background:#3a5a32"></i> 추천(1위)</span>`;
+          return;
+        }
+        const t = TYPES[k];
+        if (t) leg.innerHTML += `<span><i style="background:${t.c}"></i> ${t.label}</span>`;
+      });
+      leg.innerHTML += `<span><i style="outline:2px solid var(--user);background:#8a7a4a"></i> 내 시뮬 배치</span>`;
+      if (state.fullLayoutPreview?.length) {
+        leg.innerHTML += `<span><i style="opacity:.5;background:var(--farm4)"></i> 일괄 추천(반투명)</span>`;
+      }
+      if (isFreePlaceMode()) {
+        leg.innerHTML += `<span><i style="box-shadow:inset 0 0 0 2px #9ef06a;background:#3a5a32"></i> 배치 가능</span>`;
+        leg.innerHTML += `<span><i style="box-shadow:inset 0 0 0 2px #e85555;background:#8a4040"></i> 불가</span>`;
+        leg.innerHTML += `<span><i style="background:#a09888"></i> 미개방</span>`;
+        leg.innerHTML += `<span><i style="box-shadow:inset 3px 0 0 #e8a020"></i> 해금 경계</span>`;
+      }
+    }
+
+    let mapCoreScrolled = false;
+
+    function scrollMapToCore() {
+      const box = document.getElementById("map-box");
+      if (!box) return;
+      const anchor = box.querySelector('[data-wx="65"]') || box.querySelector('[data-wx="56"]');
+      if (anchor) anchor.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
+    }
+
+    function setupMapWheelScroll() {
+      const box = document.getElementById("map-box");
+      if (!box || box.dataset.wheelBound) return;
+      box.dataset.wheelBound = "1";
+      box.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        box.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }, { passive: false });
+      box.addEventListener("mousemove", (e) => {
+        const cell = e.target.closest?.("[data-wx]");
+        if (cell?.dataset?.wx) setHoverFromCell(+cell.dataset.wx, +cell.dataset.wy);
+      });
+      box.addEventListener("mouseleave", () => clearHoverPreview());
+    }
+
+    function renderAll() {
+      renderUnlockControls();
+      renderStats();
+      renderLegend();
+      renderCatalog();
+      renderRecList();
+      renderSavedLayouts();
+      renderPlacedList();
+      renderMap();
+      if (!mapCoreScrolled) {
+        mapCoreScrolled = true;
+        requestAnimationFrame(scrollMapToCore);
+      }
+    }
+
+    document.getElementById("btn-undo").addEventListener("click", () => {
+      state.userPlacements.pop();
+      saveUser();
+      if (state.selected && isRecommendMode()) state.recommendations = getRecommendations(state.selected);
+      renderAll();
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (!state.userPlacements.length) return;
+      if (confirm("시뮬 배치를 모두 지울까요?")) {
+        state.userPlacements = [];
+        saveUser();
+        if (state.selected && isRecommendMode()) state.recommendations = getRecommendations(state.selected);
+        renderAll();
+      }
+    });
+
+    document.getElementById("btn-free-place").addEventListener("click", () => setPlacementMode("free"));
+    document.getElementById("btn-recommend-mode").addEventListener("click", () => setPlacementMode("recommend"));
+
+    document.getElementById("btn-zero-mode").addEventListener("click", () => setZeroMode(true, false));
+    document.getElementById("btn-save-mode").addEventListener("click", () => setZeroMode(false, false));
+    document.getElementById("btn-start-zero").addEventListener("click", startFromZero);
+
+    function promptSaveLayout() {
+      if (!state.userPlacements.length) {
+        alert("저장할 시뮬 배치가 없습니다.");
+        return;
+      }
+      const entry = saveCurrentLayout(document.getElementById("save-name").value);
+      if (entry) alert(`저장했습니다: ${entry.name}`);
+    }
+
+    document.getElementById("btn-save-layout").addEventListener("click", promptSaveLayout);
+
+    document.getElementById("btn-export-json").addEventListener("click", exportCurrentLayoutFile);
+
+    document.getElementById("btn-import-json").addEventListener("click", () => {
+      document.getElementById("layout-file-input").click();
+    });
+
+    document.getElementById("layout-file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const merge = state.userPlacements.length
+        && confirm("확인 = 기존 배치에 추가 · 취소 = 전체 덮어쓰기");
+      importLayoutFromFile(file, merge);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+        e.preventDefault();
+        promptSaveLayout();
+      }
+    });
+
+    function bindUnlockControls() {
+      const xminN = document.getElementById("unlock-xmin-num");
+      const xmaxN = document.getElementById("unlock-xmax-num");
+      const xminR = document.getElementById("unlock-xmin-range");
+      const xmaxR = document.getElementById("unlock-xmax-range");
+      const syncFromInputs = () => {
+        setUnlockEdges(+xminN.value, +xmaxN.value);
+      };
+      xminN.addEventListener("change", syncFromInputs);
+      xmaxN.addEventListener("change", syncFromInputs);
+      xminR.addEventListener("input", () => {
+        xminN.value = xminR.value;
+        setUnlockEdges(+xminR.value, +xmaxR.value);
+      });
+      xmaxR.addEventListener("input", () => {
+        xmaxN.value = xmaxR.value;
+        setUnlockEdges(+xminR.value, +xmaxR.value);
+      });
+      document.getElementById("btn-unlock-reset").addEventListener("click", () => {
+        if (!state.unlockBounds) {
+          alert("이미 세이브 기본 경계입니다.");
+          return;
+        }
+        if (!confirm("해금 경계를 세이브 기본값으로 되돌릴까요?")) return;
+        resetUnlockBounds();
+      });
+      document.getElementById("btn-adjust-unlock").addEventListener("click", () => {
+        state.adjustUnlock = !state.adjustUnlock;
+        state.selected = state.adjustUnlock ? null : state.selected;
+        renderUnlockControls();
+        renderCatalog();
+        renderMap();
+        document.getElementById("mode-hint").textContent = state.adjustUnlock
+          ? "경계 드래그 — 주황 세로선을 좌우로 끌어 해금 범위 조정"
+          : "자유 배치 — 건물 선택 후 맵에 배치";
+      });
+    }
+
+    document.getElementById("btn-full-rec").addEventListener("click", () => runFullLayoutRecommend());
+    document.getElementById("btn-full-apply").addEventListener("click", () => applyFullLayoutToUser());
+    document.getElementById("btn-full-clear").addEventListener("click", () => clearFullLayoutPreview());
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const lines = state.userPlacements.map((p) => {
+        const why = p.reasons?.length ? `\t${p.reasons.join("; ")}` : "";
+        return `${p.label}\t(${p.x},${p.y})\t${p.w}×${p.h}${why}`;
+      });
+      const text = lines.length ? lines.join("\n") : "(시뮬 배치 없음)";
+      navigator.clipboard.writeText(text).then(() => alert("클립보드에 복사했습니다.\n\n" + text)).catch(() => alert(text));
+    });
+
+    updateModeUI();
+    renderFixedList();
+    setupMapWheelScroll();
+    bindUnlockControls();
+    renderAll();
+    document.addEventListener("pointermove", (e) => {
+      if (state.boundaryDrag && e.buttons) updateBoundaryDrag(e.clientX, e.clientY);
+      else if (state.drag && e.buttons) updateDragPreview(e.clientX, e.clientY);
+    });
+    document.addEventListener("pointerup", (e) => {
+      if (state.boundaryDrag) endBoundaryDrag(e);
+      if (state.drag) endDrag(e);
+    });
+
+    if (isFreePlaceMode()) {
+      document.getElementById("mode-hint").textContent =
+        state.zeroMode && !state.userPlacements.length
+          ? "자유 배치 — 클릭·드래그 · Ctrl+S로 이름 저장"
+          : "자유 배치 — 드래그 조정 · 「이름 저장」으로 배치안 보관";
+    }
+  </script>
+</body>
+</html>

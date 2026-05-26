@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rusty's Retirement — 건물·시설 정리</title>
+  <style>
+    :root {
+      --bg: #f5f0e6;
+      --card: #fffef9;
+      --border: #c4b59a;
+      --head: #5c4a32;
+      --text: #2d2418;
+      --muted: #6b5d4a;
+      --accent: #7a9e5a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.35rem; color: var(--head); margin: 0 0 0.25rem; }
+    .source {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+    a[href^="http"] {
+      color: #1a5fb4;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    a[href^="http"]:hover { color: #0d3d7a; }
+    a[href^="http"]:visited { color: #5c3d99; }
+    section { margin-bottom: 2rem; }
+    h2 {
+      font-size: 1rem;
+      color: var(--head);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.35rem;
+      margin: 0 0 0.75rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: var(--head);
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:nth-child(even) td { background: rgba(122, 158, 90, 0.06); }
+    .size { white-space: nowrap; font-weight: 600; }
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rusty's Retirement — 건물·시설 정리</h1>
+  <p class="source">
+    출처: <a href="https://namu.wiki/w/Rusty's%20Retirement">나무위키 — Rusty's Retirement</a> (4.4~4.8절, 2026-03-22 기준)
+  </p>
+
+  <section>
+    <h2>기본 (맵 중앙)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>건물명</th>
+          <th>차지 범위</th>
+          <th>효과 범위</th>
+          <th>기능</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>러스티의 집</td>
+          <td class="size">6×8 (가로×세로, 맵 중앙 고정)</td>
+          <td>—</td>
+          <td>기본 저장소·카메라 기준점. 모든 저장 유닛과 저장 공간 공유. 톱니바퀴 5회 클릭 시 예비 부품 1개 (일반 모드).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4.4.1 농사 관련</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>건물명</th>
+          <th>차지 범위</th>
+          <th>효과 범위</th>
+          <th>기능</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>농작물 밭 (대)</td>
+          <td class="size">4×4 칸</td>
+          <td>4×4 (재배 타일)</td>
+          <td>작물 재배. 벌브렛 2마리 추가.</td>
+        </tr>
+        <tr>
+          <td>농작물 밭 (중)</td>
+          <td class="size">3×3 칸</td>
+          <td>3×3</td>
+          <td>작물 재배. 벌브렛 1마리 추가.</td>
+        </tr>
+        <tr>
+          <td>농작물 밭 (소)</td>
+          <td class="size">2×2 칸</td>
+          <td>2×2</td>
+          <td>작물 재배. 벌브렛 추가 없음.</td>
+        </tr>
+        <tr>
+          <td>식물 화분</td>
+          <td class="size">1 칸</td>
+          <td>1 칸</td>
+          <td>작물 재배(화분 표시). 일부 기능 불가, 스플렁크 표지판 설치 불가. 벌브렛 없음.</td>
+        </tr>
+        <tr>
+          <td>급수 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">1×2 칸</td>
+          <td>범위 내 농작물에 물 공급. 물 소진 시 가장 가까운 우물에서 보충.</td>
+        </tr>
+        <tr>
+          <td>수확 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">2×1 칸</td>
+          <td>범위 내 다 자란 작물 수확 후 가장 가까운 저장 유닛 또는 러스티의 집으로 운반. 가을 잎 농장 버섯 수확 가능.</td>
+        </tr>
+        <tr>
+          <td>바이오 연료 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">2×1 칸</td>
+          <td>저장소(집·저장 유닛)에서 범위 내 바이오 연료 전환기로 작물 운반·투입.</td>
+        </tr>
+        <tr>
+          <td>바이오 연료 전환기</td>
+          <td class="size">3×3 칸</td>
+          <td>3×3 (건물 부지)</td>
+          <td>서로 다른 작물 3종 투입 시 바이오 연료 생산. 용량 업그레이드 시 칸당 투입량 증가.</td>
+        </tr>
+        <tr>
+          <td>저장 유닛</td>
+          <td class="size">2×2 칸</td>
+          <td>— (전역 저장 연동)</td>
+          <td>먼 곳 작물 저장·출고. 모든 저장 유닛·러스티의 집이 하나의 인벤토리. 수확 봇 범위 밖이어도 됨.</td>
+        </tr>
+        <tr>
+          <td>우물</td>
+          <td class="size">2×2 칸</td>
+          <td>—</td>
+          <td>급수 봇이 물을 뜨는 시설. 급수 봇 범위 밖에 둬도 됨.</td>
+        </tr>
+        <tr>
+          <td>벤치</td>
+          <td class="size">2×1 칸</td>
+          <td>—</td>
+          <td>러스티·하이쿠·포르빅 휴식. 그 외 기능 없음.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4.4.2 동료의 집 (건설 후 철거 불가)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>건물명</th>
+          <th>차지 범위</th>
+          <th>효과 범위</th>
+          <th>기능</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>하이쿠의 집</td>
+          <td class="size">4×4 칸</td>
+          <td>—</td>
+          <td>러스티와 동일 작업·우선순위 설정 가능(제2의 러스티). 통상 최초 건설.</td>
+        </tr>
+        <tr>
+          <td>소넷의 상점</td>
+          <td class="size">4×4 칸</td>
+          <td>—</td>
+          <td>장식(바위·버섯 등)·밭 표지판·꽃 해금. 표지판은 스플렁크 연계, 꽃은 양봉 연동.</td>
+        </tr>
+        <tr>
+          <td>리퍼의 초소</td>
+          <td class="size">4×4 칸</td>
+          <td>—</td>
+          <td>농작물 GMO(작물 강화 칩) 판매·상점 새로고침(12분 30초).</td>
+        </tr>
+        <tr>
+          <td>피니언의 집</td>
+          <td class="size">4×4 칸</td>
+          <td>—</td>
+          <td>통계 UI(작물 종류, 총 예비 부품·바이오 연료, 봇 수, 타일 수, 플레이 타임 등).</td>
+        </tr>
+        <tr>
+          <td>포르빅의 집</td>
+          <td class="size">4×4 칸</td>
+          <td>—</td>
+          <td>양봉 컨텐츠 해금·관리. 벌집 바이오 연료 수동 수집.</td>
+        </tr>
+        <tr>
+          <td>에코의 작업장</td>
+          <td class="size">6×4 칸</td>
+          <td>—</td>
+          <td>봇 업그레이드 해금·수행(가까운 봇 스테이션부터). 이동 시 짐 12개.</td>
+        </tr>
+        <tr>
+          <td>슬레이트의 헛간</td>
+          <td class="size">6×4 칸</td>
+          <td>—</td>
+          <td>동물 컨텐츠 해금. 밭에 화석 생성·채집→동물 구매 재료. 이동 시 짐 12개.</td>
+        </tr>
+        <tr>
+          <td>스플렁크의 집</td>
+          <td class="size">4×4 칸</td>
+          <td>빈 밭 전역(자동 심기)</td>
+          <td>빈 밭에 씨앗 자동 심기. 표지판 없는 밭은 최근 해금 8종 중 무작위. 작물 비율 일정 이하까지 대기.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4.6 장식 · 4.7 양봉</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>건물명</th>
+          <th>차지 범위</th>
+          <th>효과 범위</th>
+          <th>기능</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>스플렁크의 표지판</td>
+          <td class="size">1 칸 (밭 위)</td>
+          <td>해당 밭</td>
+          <td>10 예비 부품. 표지판 작물만 심기 또는 심기 중지. 1칸 화분에는 불가.</td>
+        </tr>
+        <tr>
+          <td>베리 덤불</td>
+          <td class="size">1 칸</td>
+          <td>1 칸</td>
+          <td>베리 재배(물·수확 수치 0, 반복 성장). 포르빅의 집 건설 후 이용.</td>
+        </tr>
+        <tr>
+          <td>벌집</td>
+          <td class="size">1×2 칸</td>
+          <td>꽃·베리 주변(채집)</td>
+          <td>꽃·베리로 바이오 연료 축적. ! 표시 시 포르빅이 수동 수확(자동화 없음, 초과분 누적).</td>
+        </tr>
+        <tr>
+          <td>나비 집</td>
+          <td class="size">1×2 칸</td>
+          <td>제한 없음(이동 자유)</td>
+          <td>집당 나비 8마리. 벌브렛과 함께 베리 성장 시간 5초 단축.</td>
+        </tr>
+        <tr>
+          <td>베리 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">1 칸</td>
+          <td>범위 내 베리 수확→저장 유닛 또는 러스티의 집. 속도 업그레이드만 가능.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">장식물(기계·꽃·바위·버섯 등)은 설치 칸 기준 모두 <strong>1칸</strong> 차지(소넷의 상점 해금).</p>
+  </section>
+
+  <section>
+    <h2>4.8 동물</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>건물명</th>
+          <th>차지 범위</th>
+          <th>효과 범위</th>
+          <th>기능</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>개·고양이</td>
+          <td class="size">2×2 칸</td>
+          <td>—</td>
+          <td>가끔 수확 보조. 사실상 장식, 먹이 불필요.</td>
+        </tr>
+        <tr>
+          <td>닭</td>
+          <td class="size">1 칸</td>
+          <td>주변 밭</td>
+          <td>해충 제거 후 인근 작물 수확 가능 횟수 +1. 먹이 불필요, 속도 느림.</td>
+        </tr>
+        <tr>
+          <td>동물 먹이 공급기</td>
+          <td class="size">3×3 칸</td>
+          <td>3×3 (축사 슬롯)</td>
+          <td>소·돼지 최대 6마리. 동물 배치 시 철거 불가.</td>
+        </tr>
+        <tr>
+          <td>먹이 공급 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">2×2 칸</td>
+          <td>저장소에서 범위 내 먹이 공급기로 작물 공급(가치 가장 낮은 작물 우선).</td>
+        </tr>
+        <tr>
+          <td>폐기물 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">2×1 칸</td>
+          <td>동물 폐기물 수집→비료 시설 또는 러스티의 집.</td>
+        </tr>
+        <tr>
+          <td>비료 봇</td>
+          <td class="size">(봇 스테이션)</td>
+          <td class="size">1×2 칸</td>
+          <td>범위 내 밭에 비료 살포(성장 25% 가속, 1시간 유지).</td>
+        </tr>
+        <tr>
+          <td>비료 시설</td>
+          <td class="size">2×2 칸</td>
+          <td>—</td>
+          <td>동물 폐기물 저장(비료 원료).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>참고 — 건물 이동 시 짐 개수</h2>
+    <table>
+      <thead>
+        <tr><th>차지 칸 수</th><th>이동 짐 개수</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1칸</td><td>1개</td></tr>
+        <tr><td>2칸</td><td>2개</td></tr>
+        <tr><td>3칸</td><td>4개</td></tr>
+        <tr><td>4칸</td><td>8개</td></tr>
+        <tr><td>6×4 (에코 작업장·슬레이트 헛간)</td><td>12개</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <p class="note">
+    ※ 봇의 「1×2」「2×1」 등은 위키 기준 <strong>작업(효과) 범위</strong>이고, 「4×4」「2×2」 등은 건물·밭의 <strong>설치 차지 면적</strong>입니다.<br>
+    ※ 동일 건물을 여러 개 지을수록 비용 증가, 철거 시 비용 환불 없음·증가분만 초기화.<br>
+    ※ 건설·이동은 러스티와 하이쿠만 가능.
+  </p>
+  <script>
+    document.querySelectorAll('a[href^="http"]').forEach(function (a) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    });
+  </script>
+</body>
+</html>

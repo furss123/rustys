@@ -1,0 +1,1561 @@
+{
+  "id": "h1-current",
+  "farmId": "h1",
+  "biome": "autumn",
+  "save": "H1-2026-5-25-23-34-18.txt",
+  "generated": "2026-05-26T18:05:19",
+  "spareParts": 107,
+  "biofuel": 90,
+  "xMin": 55,
+  "xMax": 88,
+  "yMin": 0,
+  "yMax": 7,
+  "unlock": {
+    "xMin": 56,
+    "xMax": 87,
+    "yMin": 0,
+    "yMax": 7
+  },
+  "rusty": {
+    "x": 65,
+    "y": 0,
+    "w": 6,
+    "h": 8,
+    "innerHoles": 0,
+    "buildOverlap": 0
+  },
+  "fixed": [
+    {
+      "key": "rusty",
+      "label": "러스티 집",
+      "w": 6,
+      "h": 8,
+      "x": 65,
+      "y": 0,
+      "locked": true,
+      "source": "inferred"
+    },
+    {
+      "key": "water",
+      "label": "급수봇",
+      "w": 1,
+      "h": 2,
+      "x": 67,
+      "y": 5,
+      "locked": true,
+      "source": "save",
+      "idx": 2
+    },
+    {
+      "key": "farm4",
+      "label": "4×4 밭",
+      "w": 4,
+      "h": 4,
+      "x": 68,
+      "y": 0,
+      "locked": true,
+      "source": "save",
+      "idx": 0
+    },
+    {
+      "key": "harvest",
+      "label": "수확봇",
+      "w": 2,
+      "h": 1,
+      "x": 76,
+      "y": 6,
+      "locked": true,
+      "source": "save",
+      "idx": 1
+    },
+    {
+      "key": "converter",
+      "label": "전환기",
+      "w": 3,
+      "h": 3,
+      "x": 77,
+      "y": 4,
+      "locked": true,
+      "source": "save",
+      "idx": 6
+    },
+    {
+      "key": "converter",
+      "label": "전환기(고정)",
+      "w": 3,
+      "h": 3,
+      "x": 59,
+      "y": 2,
+      "locked": true,
+      "source": "visual"
+    },
+    {
+      "key": "well",
+      "label": "우물(고정)",
+      "w": 2,
+      "h": 2,
+      "x": 65,
+      "y": 6,
+      "locked": true,
+      "source": "visual"
+    }
+  ],
+  "rivers": [
+    {
+      "x": 55,
+      "y": 0
+    },
+    {
+      "x": 55,
+      "y": 1
+    },
+    {
+      "x": 55,
+      "y": 2
+    },
+    {
+      "x": 55,
+      "y": 3
+    },
+    {
+      "x": 55,
+      "y": 4
+    },
+    {
+      "x": 55,
+      "y": 5
+    },
+    {
+      "x": 55,
+      "y": 6
+    },
+    {
+      "x": 55,
+      "y": 7
+    },
+    {
+      "x": 88,
+      "y": 0
+    },
+    {
+      "x": 88,
+      "y": 1
+    },
+    {
+      "x": 88,
+      "y": 2
+    },
+    {
+      "x": 88,
+      "y": 3
+    },
+    {
+      "x": 88,
+      "y": 4
+    },
+    {
+      "x": 88,
+      "y": 5
+    },
+    {
+      "x": 88,
+      "y": 6
+    },
+    {
+      "x": 88,
+      "y": 7
+    }
+  ],
+  "riverZones": [
+    {
+      "xMin": 55,
+      "xMax": 55,
+      "yMin": 0,
+      "yMax": 7,
+      "count": 8,
+      "label": "좌측 강 x55~55 · y0~7 (8칸)"
+    },
+    {
+      "xMin": 88,
+      "xMax": 88,
+      "yMin": 0,
+      "yMax": 7,
+      "count": 8,
+      "label": "우측 강 x88~88 · y0~7 (8칸)"
+    }
+  ],
+  "cells": [
+    {
+      "x": 55,
+      "y": 0,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 58,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 59,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 60,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 61,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 62,
+      "y": 0,
+      "state": "house_tile"
+    },
+    {
+      "x": 63,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 0,
+      "state": "building"
+    },
+    {
+      "x": 72,
+      "y": 0,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 0,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 0,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 76,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 77,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 78,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 79,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 80,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 0,
+      "state": "house_tile"
+    },
+    {
+      "x": 83,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 86,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 0,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 0,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 1,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 58,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 59,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 60,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 61,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 62,
+      "y": 1,
+      "state": "house_tile"
+    },
+    {
+      "x": 63,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 1,
+      "state": "building"
+    },
+    {
+      "x": 72,
+      "y": 1,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 1,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 1,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 76,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 77,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 78,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 79,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 80,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 1,
+      "state": "house_tile"
+    },
+    {
+      "x": 83,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 86,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 1,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 1,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 2,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 58,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 59,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 60,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 61,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 62,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 63,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 2,
+      "state": "building"
+    },
+    {
+      "x": 72,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 76,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 77,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 78,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 79,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 80,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 81,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 82,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 83,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 84,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 85,
+      "y": 2,
+      "state": "house_tile"
+    },
+    {
+      "x": 86,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 2,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 2,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 3,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 58,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 59,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 60,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 61,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 62,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 63,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 3,
+      "state": "building"
+    },
+    {
+      "x": 72,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 76,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 77,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 78,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 79,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 80,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 83,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 3,
+      "state": "house_tile"
+    },
+    {
+      "x": 86,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 3,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 3,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 4,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 58,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 59,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 60,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 61,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 62,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 63,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 72,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 76,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 77,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 78,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 79,
+      "y": 4,
+      "state": "building"
+    },
+    {
+      "x": 80,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 83,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 4,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 86,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 87,
+      "y": 4,
+      "state": "house_tile"
+    },
+    {
+      "x": 88,
+      "y": 4,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 5,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 57,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 58,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 59,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 60,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 61,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 62,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 63,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 72,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 76,
+      "y": 5,
+      "state": "house_tile"
+    },
+    {
+      "x": 77,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 78,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 79,
+      "y": 5,
+      "state": "building"
+    },
+    {
+      "x": 80,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 83,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 86,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 5,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 5,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 6,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 58,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 59,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 60,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 61,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 62,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 63,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 72,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 6,
+      "state": "house_tile"
+    },
+    {
+      "x": 76,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 77,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 78,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 79,
+      "y": 6,
+      "state": "building"
+    },
+    {
+      "x": 80,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 83,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 86,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 6,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 6,
+      "state": "river"
+    },
+    {
+      "x": 55,
+      "y": 7,
+      "state": "river"
+    },
+    {
+      "x": 56,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 57,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 58,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 59,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 60,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 61,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 62,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 63,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 64,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 65,
+      "y": 7,
+      "state": "building"
+    },
+    {
+      "x": 66,
+      "y": 7,
+      "state": "building"
+    },
+    {
+      "x": 67,
+      "y": 7,
+      "state": "building"
+    },
+    {
+      "x": 68,
+      "y": 7,
+      "state": "building"
+    },
+    {
+      "x": 69,
+      "y": 7,
+      "state": "building"
+    },
+    {
+      "x": 70,
+      "y": 7,
+      "state": "building"
+    },
+    {
+      "x": 71,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 72,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 73,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 74,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 75,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 76,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 77,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 78,
+      "y": 7,
+      "state": "house_tile"
+    },
+    {
+      "x": 79,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 80,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 81,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 82,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 83,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 84,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 85,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 86,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 87,
+      "y": 7,
+      "state": "empty"
+    },
+    {
+      "x": 88,
+      "y": 7,
+      "state": "river"
+    }
+  ],
+  "notes": [
+    "세이브: 4×4 밭 (68,0), 급수봇 (67,5). 수확봇 없음.",
+    "화면의 전환기·우물·집 앞 파이프는 buildInfo 없음 — 고정 오브젝트로 (59,2)·(65,6)에 표시.",
+    "밭은 4×4 건물이나 일부 칸만 작물(밀·레디시 등) → 3×3처럼 보일 수 있음.",
+    "러스티 집 6×8 @ (65,0): x65~70, y0~y7. 신규 밭은 집 열(x65~70) 밖에.",
+    "스크린샷 UI: 예비 440·바이오 17 — 게임 저장 후 export로 동기화."
+  ],
+  "screenshot": {
+    "spareParts": 440,
+    "biofuel": 17,
+    "cropsVisible": "밀(상단)·레디시(하단) 혼재 — 4×4 밭 내부"
+  }
+}
